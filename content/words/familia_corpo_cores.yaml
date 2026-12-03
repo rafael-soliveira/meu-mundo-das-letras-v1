@@ -1,0 +1,31 @@
+categoria: familia_corpo_cores
+palavras:
+  # --- família ---
+  MAMÃE:      {s: MA-MÃE,          i: Woman,        cat: familia}
+  PAPAI:      {s: PA-PAI,          i: Man,          cat: familia}
+  BEBÊ:       {s: BE-BÊ,           i: Baby,         cat: familia}
+  MENINO:     {s: ME-NI-NO,        i: Boy,          cat: familia}
+  MENINA:     {s: ME-NI-NA,        i: Girl,         cat: familia}
+  VOVÓ:       {s: VO-VÓ,           i: Old woman,    cat: familia, id: vovo_ac}
+  VOVÔ:       {s: VO-VÔ,           i: Old man,      cat: familia, id: vovo_ci}
+  # --- corpo humano ---
+  OLHO:       {s: O-LHO,           i: Eye,          cat: corpo}
+  NARIZ:      {s: NA-RIZ,          i: Nose,         cat: corpo}
+  BOCA:       {s: BO-CA,           i: Mouth,        cat: corpo}
+  ORELHA:     {s: O-RE-LHA,        i: Ear,          cat: corpo}
+  MÃO:        {s: MÃO,             i: Raised hand,  cat: corpo}
+  PÉ:         {s: PÉ,              i: Foot,         cat: corpo}
+  DENTE:      {s: DEN-TE,          i: Tooth,        cat: corpo}
+  LÍNGUA:     {s: LÍN-GUA,         i: Tongue,       cat: corpo}
+  PERNA:      {s: PER-NA,          i: Leg,          cat: corpo}
+  BRAÇO:      {s: BRA-ÇO,          i: Flexed biceps, cat: corpo}
+  CÉREBRO:    {s: CÉ-RE-BRO,       i: Brain,        cat: corpo}
+  CORAÇÃO:    {s: CO-RA-ÇÃO,       i: Red heart,    cat: corpo}
+  # --- cores ---
+  VERMELHO:   {s: VER-ME-LHO,      i: Red circle,    cat: cores}
+  AZUL:       {s: A-ZUL,           i: Blue circle,   cat: cores}
+  VERDE:      {s: VER-DE,          i: Green circle,  cat: cores}
+  AMARELO:    {s: A-MA-RE-LO,      i: Yellow circle, cat: cores}
+  ROXO:       {s: RO-XO,           i: Purple circle, cat: cores}
+  PRETO:      {s: PRE-TO,          i: Black circle,  cat: cores}
+  BRANCO:     {s: BRAN-CO,         i: White circle,  cat: cores}

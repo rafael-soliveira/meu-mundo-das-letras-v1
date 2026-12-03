@@ -1,0 +1,23 @@
+# Mundo 2 — Jardim das Vogais.
+# fala = texto enviado ao TTS (acentos guiam a pronúncia). exemplo = id de palavra que CONTÉM o som.
+vogais:
+  - { id: a, texto: A, fala: "á", exemplo: abacaxi }
+  - { id: e, texto: E, fala: "ê", exemplo: escola }
+  - { id: i, texto: I, fala: "i", exemplo: ima }
+  - { id: o, texto: O, fala: "ô", exemplo: ovo }
+  - { id: u, texto: U, fala: "u", exemplo: uva }
+
+# Encontros vocálicos (ditongos e hiatos frequentes).
+encontros:
+  - { id: ai,  texto: AI,  fala: "ái",  exemplo: papai }
+  - { id: ei,  texto: EI,  fala: "êi",  exemplo: queijo }
+  - { id: oi,  texto: OI,  fala: "ôi",  exemplo: biscoito }
+  - { id: ui,  texto: UI,  fala: "ui",  exemplo: juiz }
+  - { id: au,  texto: AU,  fala: "áu",  exemplo: astronauta }
+  - { id: eu,  texto: ÉU,  fala: "éu",  exemplo: chapeu }
+  - { id: ou,  texto: OU,  fala: "ôu",  exemplo: cenoura }
+  - { id: ia,  texto: IA,  fala: "iá",  exemplo: ambulancia }
+  - { id: io,  texto: IO,  fala: "iô",  exemplo: relogio }
+  - { id: ua,  texto: UA,  fala: "uá",  exemplo: lingua }
+  - { id: ao,  texto: ÃO,  fala: "ão",  exemplo: leao }
+  - { id: ae,  texto: ÃE,  fala: "ãe",  exemplo: mamae }

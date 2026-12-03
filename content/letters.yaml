@@ -1,0 +1,35 @@
+# Alfabeto (26 letras). Mundo 1 — Reino das Letras.
+#
+# nome:     como a letra é chamada ("bê"). Texto enviado ao TTS, com acento para guiar a pronúncia.
+# exemplo:  id da palavra-exemplo ("B de BOLA"); precisa existir em words/*.yaml e começar com a letra.
+# parecidas: letras que a criança costuma confundir (usado nos jogos de discriminação).
+#
+# O SOM isolado da letra (fonema) não é bem produzido por TTS. Por isso o áudio `letra-som-*`
+# é provisório ("B de BOLA") e fica marcado como "precisa de gravação humana" no Estúdio de Voz.
+letters:
+  - { id: a, maiuscula: A, minuscula: a, nome: "á",      tipo: vogal,     exemplo: abacaxi,     parecidas: [o] }
+  - { id: b, maiuscula: B, minuscula: b, nome: "bê",     tipo: consoante, exemplo: bola,        parecidas: [d, p] }
+  - { id: c, maiuscula: C, minuscula: c, nome: "cê",     tipo: consoante, exemplo: casa,        parecidas: [o, e] }
+  - { id: d, maiuscula: D, minuscula: d, nome: "dê",     tipo: consoante, exemplo: dado,        parecidas: [b, q] }
+  - { id: e, maiuscula: E, minuscula: e, nome: "é",      tipo: vogal,     exemplo: escola,      parecidas: [c] }
+  - { id: f, maiuscula: F, minuscula: f, nome: "éfe",    tipo: consoante, exemplo: faca,        parecidas: [t] }
+  - { id: g, maiuscula: G, minuscula: g, nome: "gê",     tipo: consoante, exemplo: gato,        parecidas: [q, p] }
+  - { id: h, maiuscula: H, minuscula: h, nome: "agá",    tipo: consoante, exemplo: hotel,       parecidas: [n] }
+  - { id: i, maiuscula: I, minuscula: i, nome: "i",      tipo: vogal,     exemplo: ima,         parecidas: [j, l] }
+  - { id: j, maiuscula: J, minuscula: j, nome: "jóta",   tipo: consoante, exemplo: janela,      parecidas: [i] }
+  - { id: k, maiuscula: K, minuscula: k, nome: "cá",     tipo: consoante, exemplo: kiwi,        parecidas: [x] }
+  - { id: l, maiuscula: L, minuscula: l, nome: "éle",    tipo: consoante, exemplo: lua,         parecidas: [i] }
+  - { id: m, maiuscula: M, minuscula: m, nome: "ême",    tipo: consoante, exemplo: mala,        parecidas: [n, w] }
+  - { id: n, maiuscula: N, minuscula: n, nome: "êne",    tipo: consoante, exemplo: navio,       parecidas: [m, u] }
+  - { id: o, maiuscula: O, minuscula: o, nome: "ó",      tipo: vogal,     exemplo: ovo,         parecidas: [a, c] }
+  - { id: p, maiuscula: P, minuscula: p, nome: "pê",     tipo: consoante, exemplo: pato,        parecidas: [q, b] }
+  - { id: q, maiuscula: Q, minuscula: q, nome: "quê",    tipo: consoante, exemplo: queijo,      parecidas: [p, g] }
+  - { id: r, maiuscula: R, minuscula: r, nome: "érre",   tipo: consoante, exemplo: rato,        parecidas: [n] }
+  - { id: s, maiuscula: S, minuscula: s, nome: "ésse",   tipo: consoante, exemplo: sapo,        parecidas: [z] }
+  - { id: t, maiuscula: T, minuscula: t, nome: "tê",     tipo: consoante, exemplo: tomate,      parecidas: [f] }
+  - { id: u, maiuscula: U, minuscula: u, nome: "u",      tipo: vogal,     exemplo: uva,         parecidas: [n, v] }
+  - { id: v, maiuscula: V, minuscula: v, nome: "vê",     tipo: consoante, exemplo: vaca,        parecidas: [u, w] }
+  - { id: w, maiuscula: W, minuscula: w, nome: "dáblio", tipo: consoante, exemplo: waffle,      parecidas: [v, m] }
+  - { id: x, maiuscula: X, minuscula: x, nome: "xis",    tipo: consoante, exemplo: xicara,      parecidas: [k] }
+  - { id: y, maiuscula: Y, minuscula: y, nome: "ípsilon", tipo: consoante, exemplo: yoga,       parecidas: [v] }
+  - { id: z, maiuscula: Z, minuscula: z, nome: "zê",     tipo: consoante, exemplo: zebra,       parecidas: [s] }

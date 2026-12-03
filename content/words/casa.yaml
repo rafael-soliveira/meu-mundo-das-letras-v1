@@ -1,0 +1,30 @@
+categoria: casa
+palavras:
+  CASA:       {s: CA-SA,           i: House}
+  CAMA:       {s: CA-MA,           i: Bed}
+  CADEIRA:    {s: CA-DEI-RA,       i: Chair}
+  PORTA:      {s: POR-TA,          i: Door}
+  JANELA:     {s: JA-NE-LA,        i: Window}
+  SOFÁ:       {s: SO-FÁ,           i: Couch and lamp}
+  LÂMPADA:    {s: LÂM-PA-DA,       i: Light bulb}
+  RELÓGIO:    {s: RE-LÓ-GIO,       i: Alarm clock}
+  TELEFONE:   {s: TE-LE-FO-NE,     i: Telephone receiver}
+  CHAVE:      {s: CHA-VE,          i: Key}
+  PANELA:     {s: PA-NE-LA,        i: Cooking}
+  COLHER:     {s: CO-LHER,         i: Spoon}
+  FACA:       {s: FA-CA,           i: Kitchen knife}
+  GARFO:      {s: GAR-FO,          i: Fork and knife}
+  XÍCARA:     {s: XÍ-CA-RA,        i: Hot beverage}
+  ESCOVA:     {s: ES-CO-VA,        i: Toothbrush}
+  SABONETE:   {s: SA-BO-NE-TE,     i: Soap}
+  BALDE:      {s: BAL-DE,          i: Bucket}
+  TESOURA:    {s: TE-SOU-RA,       i: Scissors}
+  MARTELO:    {s: MAR-TE-LO,       i: Hammer}
+  LANTERNA:   {s: LAN-TER-NA,      i: Flashlight}
+  COMPUTADOR: {s: COM-PU-TA-DOR,   i: Laptop}
+  CÂMERA:     {s: CÂ-ME-RA,        i: Camera}
+  MALA:       {s: MA-LA,           i: Luggage}
+  ESCADA:     {s: ES-CA-DA,        i: Ladder}
+  ESPELHO:    {s: ES-PE-LHO,       i: Mirror}
+  HOTEL:      {s: HO-TEL,          i: Hotel}
+  ÍMÃ:        {s: Í-MÃ,            i: Magnet}

@@ -1,0 +1,42 @@
+# Instruções faladas dos jogos (curtas, para uma criança de 4 anos).
+# Todo jogo diz a instrução em áudio E mostra na tela.
+instrucoes:
+  - { id: toque-ouvir,        texto: "Toque para ouvir." }
+  - { id: toque-letra,        texto: "Toque na letra que você ouviu." }
+  - { id: toque-silaba,       texto: "Toque na sílaba que você ouviu." }
+  - { id: toque-palavra,      texto: "Toque na palavra que você ouviu." }
+  - { id: toque-figura,       texto: "Toque na figura que você ouviu." }
+  - { id: letra-igual,        texto: "Encontre a letra igual." }
+  - { id: letra-maiuscula,    texto: "Encontre a letra grande." }
+  - { id: letra-minuscula,    texto: "Encontre a letra pequena." }
+  - { id: letra-inicial,      texto: "Com qual letra a palavra começa?" }
+  - { id: letra-final,        texto: "Com qual letra a palavra termina?" }
+  - { id: letra-falta,        texto: "Qual letra está faltando?" }
+  - { id: silaba-falta,       texto: "Qual sílaba está faltando?" }
+  - { id: silaba-inicial,     texto: "Qual é a primeira sílaba?" }
+  - { id: silaba-final,       texto: "Qual é a última sílaba?" }
+  - { id: monte-palavra,      texto: "Arraste as sílabas para formar a palavra." }
+  - { id: monte-letras,       texto: "Arraste as letras para formar a palavra." }
+  - { id: organize-silabas,   texto: "Coloque as sílabas na ordem certa." }
+  - { id: organize-letras,    texto: "Coloque as letras na ordem certa." }
+  - { id: ligue-figura,       texto: "Ligue cada palavra à sua figura." }
+  - { id: ache-par,           texto: "Encontre os pares iguais." }
+  - { id: estoure-bolha,      texto: "Estoure a bolha certa." }
+  - { id: pegue-letra,        texto: "Pegue a letra que a Lia pediu." }
+  - { id: conte-silabas,      texto: "Quantas sílabas tem a palavra? Bata palmas!" }
+  - { id: rima,               texto: "Qual palavra termina com o mesmo som?" }
+  - { id: mesmo-som,          texto: "Qual palavra começa com o mesmo som?" }
+  - { id: escreva-dedo,       texto: "Escreva a letra com o dedinho." }
+  - { id: siga-seta,          texto: "Siga as setas." }
+  - { id: escreva-palavra,    texto: "Escreva o nome da figura." }
+  - { id: escreva-nome,       texto: "Vamos escrever o seu nome." }
+  - { id: ditado,             texto: "Escute e escreva a palavra." }
+  - { id: fale-microfone,     texto: "Toque no microfone e fale." }
+  - { id: repita,             texto: "Escute e repita." }
+  - { id: leia-escolha,       texto: "Leia e escolha a figura certa." }
+  - { id: monte-frase,        texto: "Coloque as palavras na ordem para formar a frase." }
+  - { id: complete-frase,     texto: "Qual palavra completa a frase?" }
+  - { id: ouvir-historia,     texto: "Vamos ouvir a história." }
+  - { id: leia-sozinha,       texto: "Agora leia sozinha." }
+  - { id: pergunta-historia,  texto: "Vamos ver o que você lembra da história." }
+  - { id: tente-novamente,    texto: "Escute de novo e tente mais uma vez." }

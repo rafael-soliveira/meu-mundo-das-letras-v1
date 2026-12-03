@@ -1,0 +1,51 @@
+categoria: escola_profissoes_transportes
+palavras:
+  # --- escola ---
+  ESCOLA:     {s: ES-CO-LA,        i: School,             cat: escola}
+  LIVRO:      {s: LI-VRO,          i: Open book,          cat: escola}
+  LÁPIS:      {s: LÁ-PIS,          i: Pencil,             cat: escola}
+  CADERNO:    {s: CA-DER-NO,       i: Notebook,           cat: escola}
+  MOCHILA:    {s: MO-CHI-LA,       i: Backpack,           cat: escola}
+  RÉGUA:      {s: RÉ-GUA,          i: Straight ruler,     cat: escola}
+  CANETA:     {s: CA-NE-TA,        i: Pen,                cat: escola}
+  GLOBO:      {s: GLO-BO,          i: Globe showing Americas, cat: escola}
+  MAPA:       {s: MA-PA,           i: World map,          cat: escola}
+  SINO:       {s: SI-NO,           i: Bell,               cat: escola}
+  MEDALHA:    {s: ME-DA-LHA,       i: Sports medal,       cat: escola}
+  TROFÉU:     {s: TRO-FÉU,         i: Trophy,             cat: escola}
+  MÚSICA:     {s: MÚ-SI-CA,        i: Musical note,       cat: escola}
+  PINCEL:     {s: PIN-CEL,         i: Paintbrush,         cat: escola}
+  ÁBACO:      {s: Á-BA-CO,         i: Abacus,             cat: escola}
+  LUPA:       {s: LU-PA,           i: Magnifying glass tilted left, cat: escola}
+  CLIPE:      {s: CLI-PE,          i: Paperclip,          cat: escola}
+  CARTA:      {s: CAR-TA,          i: Envelope,           cat: escola}
+  MICROFONE:  {s: MI-CRO-FO-NE,    i: Microphone,         cat: escola}
+  YOGA:       {s: YO-GA,           i: Person in lotus position, cat: escola, estrangeira: true}
+  # --- profissões ---
+  MÉDICO:     {s: MÉ-DI-CO,        i: Health worker,      cat: profissoes}
+  BOMBEIRO:   {s: BOM-BEI-RO,      i: Firefighter,        cat: profissoes}
+  POLICIAL:   {s: PO-LI-CI-AL,     i: Police officer,     cat: profissoes}
+  COZINHEIRO: {s: CO-ZI-NHEI-RO,   i: Cook,               cat: profissoes}
+  ASTRONAUTA: {s: AS-TRO-NAU-TA,   i: Astronaut,          cat: profissoes}
+  PILOTO:     {s: PI-LO-TO,        i: Pilot,              cat: profissoes}
+  FAZENDEIRO: {s: FA-ZEN-DEI-RO,   i: Farmer,             cat: profissoes}
+  ARTISTA:    {s: AR-TIS-TA,       i: Artist,             cat: profissoes}
+  CIENTISTA:  {s: CI-EN-TIS-TA,    i: Scientist,          cat: profissoes}
+  JUIZ:       {s: JUIZ,            i: Judge,              cat: profissoes}
+  MECÂNICO:   {s: ME-CÂ-NI-CO,     i: Mechanic,           cat: profissoes}
+  PRINCESA:   {s: PRIN-CE-SA,      i: Princess,           cat: profissoes}
+  # --- transportes ---
+  ÔNIBUS:     {s: Ô-NI-BUS,        i: Bus,                cat: transportes}
+  TREM:       {s: TREM,            i: Locomotive,         cat: transportes}
+  AVIÃO:      {s: A-VI-ÃO,         i: Airplane,           cat: transportes}
+  BARCO:      {s: BAR-CO,          i: Sailboat,           cat: transportes}
+  NAVIO:      {s: NA-VI-O,         i: Ship,               cat: transportes}
+  MOTO:       {s: MO-TO,           i: Motorcycle,         cat: transportes}
+  CAMINHÃO:   {s: CA-MI-NHÃO,      i: Delivery truck,     cat: transportes}
+  HELICÓPTERO: {s: HE-LI-CÓP-TE-RO, i: Helicopter,        cat: transportes}
+  FOGUETE:    {s: FO-GUE-TE,       i: Rocket,             cat: transportes}
+  AMBULÂNCIA: {s: AM-BU-LÂN-CIA,   i: Ambulance,          cat: transportes}
+  TRATOR:     {s: TRA-TOR,         i: Tractor,            cat: transportes}
+  METRÔ:      {s: ME-TRÔ,          i: Metro,              cat: transportes}
+  TÁXI:       {s: TÁ-XI,           i: Taxi,               cat: transportes}
+  CANOA:      {s: CA-NO-A,         i: Canoe,              cat: transportes}

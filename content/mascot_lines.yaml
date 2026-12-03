@@ -1,0 +1,37 @@
+# Falas da mascote. {mascote} é trocado pelo nome em meta.yaml.
+# NUNCA usar mensagens negativas, punição ou comparação com outras crianças.
+# Falas que levam o NOME da criança são montadas em tempo de uso ("Oi," + nome + fala).
+falas:
+  saudacao:
+    - { id: oi-1,   texto: "Oi! Eu sou a {mascote}, a coruja professora. Vamos aprender juntas?" }
+    - { id: oi-2,   texto: "Que bom que você chegou! Hoje vai ser divertido." }
+    - { id: oi-3,   texto: "Olá! Vamos brincar com as letras?" }
+  acerto:
+    - { id: ac-1,   texto: "Parabéns!" }
+    - { id: ac-2,   texto: "Você conseguiu!" }
+    - { id: ac-3,   texto: "Que inteligente!" }
+    - { id: ac-4,   texto: "Olha só como você está aprendendo!" }
+    - { id: ac-5,   texto: "Você está se tornando uma grande leitora!" }
+    - { id: ac-6,   texto: "Estou muito orgulhosa de você!" }
+    - { id: ac-7,   texto: "Mais uma palavra que você aprendeu!" }
+    - { id: ac-8,   texto: "Muito bem!" }
+    - { id: ac-9,   texto: "Isso mesmo!" }
+  erro:
+    - { id: er-1,   texto: "Vamos tentar novamente?" }
+    - { id: er-2,   texto: "Você está aprendendo!" }
+    - { id: er-3,   texto: "Vou te ajudar!" }
+    - { id: er-4,   texto: "Vamos ouvir mais uma vez?" }
+    - { id: er-5,   texto: "Quase! Escute com atenção." }
+  voz_nao_entendi:
+    - { id: vn-1,   texto: "Não consegui ouvir direitinho. Vamos tentar de novo?" }
+    - { id: vn-2,   texto: "Fale um pouquinho mais alto, por favor." }
+  conquista:
+    - { id: cq-1,   texto: "Uau! Você ganhou um presente!" }
+    - { id: cq-2,   texto: "Olha quantas estrelinhas!" }
+    - { id: cq-3,   texto: "Você terminou este mundo! Que aventura!" }
+  pausa:
+    - { id: pa-1,   texto: "Vamos descansar um pouquinho? Você pode voltar quando quiser." }
+    - { id: pa-2,   texto: "Por hoje é só. Até a próxima aventura!" }
+  despedida:
+    - { id: de-1,   texto: "Até logo! Foi muito divertido aprender com você." }
+    - { id: de-2,   texto: "Tchau, tchau! Volte logo!" }

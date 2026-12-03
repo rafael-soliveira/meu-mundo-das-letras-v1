@@ -1,0 +1,108 @@
+name: mundo-das-letras
+
+# Uso (somente Docker, nada para instalar):
+#   docker compose up -d --build        -> sobe o app em https://<IP-do-PC>
+#   docker compose --profile tools run --rm tools <comando>
+#   docker compose --profile dev run --rm web-npm <comando npm>
+
+services:
+  # ---- App infantil (PWA React compilada, servida por nginx) ----
+  web:
+    build: ./apps/web
+    restart: unless-stopped
+
+  # ---- API: perfis, progresso, recompensas, painel dos pais ----
+  api:
+    build: ./services/api
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      CONTENT_DIR: /content
+    volumes:
+      - api-data:/data
+      - ./content:/content:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ---- Reconhecimento de voz local (sem nuvem). Motores reais entram no M4 ----
+  speech:
+    build: ./services/speech
+    restart: unless-stopped
+    volumes:
+      - speech-models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8001/speech/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ---- HTTPS local (obrigatório para microfone e instalação da PWA) ----
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      HOST_IP: ${HOST_IP:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+      - api
+      - speech
+
+  # ---- Ferramentas de conteúdo (validar, gerar TTS, empacotar, testes Python) ----
+  tools:
+    build: ./tools
+    profiles: ["tools"]
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+
+  # ---- npm/vitest/lint dentro de container (profile dev) ----
+  web-npm:
+    image: node:22-alpine
+    profiles: ["dev"]
+    working_dir: /app
+    volumes:
+      - ./apps/web:/app
+      - web-node-modules:/app/node_modules
+
+  # ---- Testes da API ----
+  api-test:
+    build: ./services/api
+    profiles: ["test"]
+    working_dir: /srv
+    entrypoint: ["pytest", "-q"]
+    environment:
+      DATA_DIR: /tmp/data
+      CONTENT_DIR: /content
+    volumes:
+      - ./services/api:/srv
+      - ./content:/content:ro
+
+  # ---- Testes ponta a ponta em navegador real (celular, tablet, paisagem) ----
+  e2e:
+    build: ./tests/e2e
+    profiles: ["e2e"]
+    working_dir: /e2e
+    environment:
+      BASE_URL: https://${HOST_IP:-localhost}
+    volumes:
+      - ./tests/e2e/specs:/e2e/specs:ro
+      - ./tests/e2e/playwright.config.ts:/e2e/playwright.config.ts:ro
+    depends_on:
+      - caddy
+
+volumes:
+  api-data:
+  speech-models:
+  caddy-data:
+  caddy-config:
+  web-node-modules:

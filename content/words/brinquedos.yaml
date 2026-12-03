@@ -1,0 +1,14 @@
+categoria: brinquedos
+palavras:
+  BOLA:       {s: BO-LA,           i: Soccer ball}
+  URSINHO:    {s: UR-SI-NHO,       i: Teddy bear}
+  PIPA:       {s: PI-PA,           i: Kite}
+  DADO:       {s: DA-DO,           i: Game die}
+  BALÃO:      {s: BA-LÃO,          i: Balloon}
+  ROBÔ:       {s: RO-BÔ,           i: Robot}
+  TAMBOR:     {s: TAM-BOR,         i: Drum}
+  IOIÔ:       {s: IO-IÔ,           i: Yo-yo}
+  BICICLETA:  {s: BI-CI-CLE-TA,    i: Bicycle}
+  PATINS:     {s: PA-TINS,         i: Roller skate}
+  VIOLÃO:     {s: VI-O-LÃO,        i: Guitar}
+  PIANO:      {s: PI-A-NO,         i: Musical keyboard}

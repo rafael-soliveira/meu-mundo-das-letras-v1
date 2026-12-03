@@ -1,0 +1,33 @@
+categoria: natureza
+palavras:
+  SOL:        {s: SOL,             i: Sun}
+  LUA:        {s: LU-A,            i: Crescent moon}
+  ESTRELA:    {s: ES-TRE-LA,       i: Star}
+  NUVEM:      {s: NU-VEM,          i: Cloud}
+  CHUVA:      {s: CHU-VA,          i: Cloud with rain}
+  FLOR:       {s: FLOR,            i: Blossom}
+  ÁRVORE:     {s: ÁR-VO-RE,        i: Deciduous tree}
+  FOLHA:      {s: FO-LHA,          i: Leaf fluttering in wind}
+  FOGO:       {s: FO-GO,           i: Fire}
+  NEVE:       {s: NE-VE,           i: Snowflake}
+  RAIO:       {s: RAI-O,           i: High voltage}
+  VENTO:      {s: VEN-TO,          i: Wind face}
+  MAR:        {s: MAR,             i: Water wave}
+  MONTANHA:   {s: MON-TA-NHA,      i: Mountain}
+  VULCÃO:     {s: VUL-CÃO,         i: Volcano}
+  CACTO:      {s: CAC-TO,          i: Cactus}
+  PALMEIRA:   {s: PAL-MEI-RA,      i: Palm tree}
+  ROSA:       {s: RO-SA,           i: Rose}
+  TULIPA:     {s: TU-LI-PA,        i: Tulip}
+  TREVO:      {s: TRE-VO,          i: Four leaf clover}
+  PLANETA:    {s: PLA-NE-TA,       i: Ringed planet}
+  ILHA:       {s: I-LHA,           i: Desert island}
+  COMETA:     {s: CO-ME-TA,        i: Comet}
+  PEDRA:      {s: PE-DRA,          i: Rock}
+  CONCHA:     {s: CON-CHA,         i: Spiral shell}
+  SEMENTE:    {s: SE-MEN-TE,       i: Seedling}
+  GELO:       {s: GE-LO,           i: Ice}
+  PONTE:      {s: PON-TE,          i: Bridge at night}
+  CASTELO:    {s: CAS-TE-LO,       i: Castle}
+  TENDA:      {s: TEN-DA,          i: Tent}
+  FADA:       {s: FA-DA,           i: Woman fairy}

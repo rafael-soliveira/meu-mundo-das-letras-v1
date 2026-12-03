@@ -1,0 +1,54 @@
+# Famílias silábicas. Cada família gera 5 sílabas (consoante + A E I O U).
+# `fonema` é o texto-base usado no áudio: fonema + vogal acentuada para o TTS
+# ("b" + a -> "bá", "b" + e -> "bê", "b" + o -> "bô").
+#
+# Sílabas que aparecem nas palavras mas não estão aqui (ex.: POR, TAM, COL) são
+# derivadas automaticamente; o que for gerado por regra fica marcado como
+# "fala automática" e entra na fila de revisão do Estúdio de Voz.
+
+# Mundo 3 — Fábrica das Sílabas
+simples:
+  - { id: B, fonema: b }
+  - { id: C, fonema: c }
+  - { id: D, fonema: d }
+  - { id: F, fonema: f }
+  - { id: G, fonema: g }
+  - { id: J, fonema: j }
+  - { id: L, fonema: l }
+  - { id: M, fonema: m }
+  - { id: N, fonema: n }
+  - { id: P, fonema: p }
+  - { id: R, fonema: r }
+  - { id: S, fonema: s }
+  - { id: T, fonema: t }
+  - { id: V, fonema: v }
+  - { id: X, fonema: ch, nota: "X com som de CH (xícara, abacaxi)" }
+  - { id: Z, fonema: z }
+
+# QU e GU: só existem com E e I (o U é mudo na maioria dos casos).
+qugu:
+  - { id: QU, fonema: qu, vogais: [e, i] }
+  - { id: GU, fonema: gu, vogais: [e, i] }
+
+# Mundo 6 — Sílabas Complexas
+digrafos:
+  - { id: CH, fonema: ch }
+  - { id: LH, fonema: lh }
+  - { id: NH, fonema: nh }
+
+encontros_consonantais:
+  - { id: BR, fonema: br }
+  - { id: CR, fonema: cr }
+  - { id: DR, fonema: dr }
+  - { id: FR, fonema: fr }
+  - { id: GR, fonema: gr }
+  - { id: PR, fonema: pr }
+  - { id: TR, fonema: tr }
+  - { id: BL, fonema: bl }
+  - { id: CL, fonema: cl }
+  - { id: FL, fonema: fl }
+  - { id: GL, fonema: gl }
+  - { id: PL, fonema: pl }
+
+# Ajustes de pronúncia (id da sílaba -> texto para o TTS). Use quando a regra errar.
+ajustes: {}

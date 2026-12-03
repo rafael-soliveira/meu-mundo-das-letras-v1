@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --cor-fundo: #fff7d6;
+  --cor-roxo: #7c3aed;
+  --cor-rosa: #ec4899;
+  --cor-texto: #3b1d6e;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* --- animações do jogo (todas desligam com "reduzir movimento") --- */
+@keyframes tremer {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-2deg); }
+  40% { transform: translateX(8px) rotate(2deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.tremer { animation: tremer 0.45s ease-in-out; }
+
+@keyframes subir {
+  from { transform: translateY(28vh); }
+  to { transform: translateY(-62vh); }
+}
+.bolha-subir { animation: subir var(--dur, 16s) linear infinite; animation-delay: var(--atraso, 0s); }
+
+@keyframes piscar {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+}
+.lia-piscar { animation: piscar 4.6s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tremer, .bolha-subir, .lia-piscar { animation: none; }
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  /* App infantil: sem seleção de texto acidental nem zoom por duplo toque. */
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}

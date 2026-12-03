@@ -1,0 +1,15 @@
+categoria: roupas
+palavras:
+  ÓCULOS:     {s: Ó-CU-LOS,        i: Glasses}
+  SAPATO:     {s: SA-PA-TO,        i: Mans shoe}
+  BOTA:       {s: BO-TA,           i: Womans boot}
+  MEIA:       {s: MEI-A,           i: Socks}
+  CHAPÉU:     {s: CHA-PÉU,         i: Top hat}
+  CAMISA:     {s: CA-MI-SA,        i: T-shirt}
+  CALÇA:      {s: CAL-ÇA,          i: Jeans}
+  VESTIDO:    {s: VES-TI-DO,       i: Dress}
+  BOLSA:      {s: BOL-SA,          i: Handbag}
+  ANEL:       {s: A-NEL,           i: Ring}
+  COROA:      {s: CO-RO-A,         i: Crown}
+  LUVA:       {s: LU-VA,           i: Gloves}
+  CACHECOL:   {s: CA-CHE-COL,      i: Scarf}

@@ -1,0 +1,44 @@
+{
+	# O Caddy cria uma autoridade certificadora local; o tablet instala o
+	# certificado raiz uma única vez (veja docs/tablet-setup.md).
+	local_certs
+	auto_https disable_redirects
+	# Navegadores não enviam SNI quando o endereço é um IP, e dentro do Docker
+	# o Caddy enxerga o IP interno do container. Sem isto, o tablet que acessa
+	# https://<IP-do-PC> recebe erro de handshake TLS.
+	default_sni {$HOST_IP:localhost}
+}
+
+# HTTPS para o IP do PC (ex.: 192.168.0.103) e para localhost
+{$HOST_IP:localhost}, localhost {
+	tls internal
+
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle /speech/* {
+		reverse_proxy speech:8001
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
+
+# HTTP (porta 80): só serve o certificado raiz e redireciona o resto para HTTPS
+:80 {
+	handle /ca.crt {
+		rewrite * /root.crt
+		root * /data/caddy/pki/authorities/local
+		header Content-Type application/x-x509-ca-cert
+		header Content-Disposition `attachment; filename="mundo-das-letras-ca.crt"`
+		file_server
+	}
+
+	handle {
+		redir https://{$HOST_IP:localhost}{uri} permanent
+	}
+}

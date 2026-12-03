@@ -1,0 +1,6 @@
+# Scripts de shell rodam em container Linux: precisam de quebra de linha LF mesmo no Windows.
+*.sh text eol=lf
+* text=auto
+*.mp3 binary
+*.webp binary
+*.png binary

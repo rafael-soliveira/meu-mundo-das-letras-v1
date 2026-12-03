@@ -1,0 +1,31 @@
+categoria: frutas
+palavras:
+  UVA:        {s: U-VA,            i: Grapes}
+  MAÇÃ:       {s: MA-ÇÃ,           i: Red apple}
+  BANANA:     {s: BA-NA-NA,        i: Banana}
+  LARANJA:    {s: LA-RAN-JA,       i: Tangerine}
+  LIMÃO:      {s: LI-MÃO,          i: Lemon}
+  MELANCIA:   {s: ME-LAN-CI-A,     i: Watermelon}
+  MORANGO:    {s: MO-RAN-GO,       i: Strawberry}
+  ABACAXI:    {s: A-BA-CA-XI,      i: Pineapple}
+  PERA:       {s: PE-RA,           i: Pear}
+  CEREJA:     {s: CE-RE-JA,        i: Cherries}
+  MANGA:      {s: MAN-GA,          i: Mango}
+  COCO:       {s: CO-CO,           i: Coconut}
+  KIWI:       {s: KI-WI,           i: Kiwi fruit,   estrangeira: true}
+  ABACATE:    {s: A-BA-CA-TE,      i: Avocado}
+  MELÃO:      {s: ME-LÃO,          i: Melon}
+  TOMATE:     {s: TO-MA-TE,        i: Tomato}
+  CENOURA:    {s: CE-NOU-RA,       i: Carrot}
+  MILHO:      {s: MI-LHO,          i: Ear of corn}
+  BATATA:     {s: BA-TA-TA,        i: Potato}
+  CEBOLA:     {s: CE-BO-LA,        i: Onion}
+  ALHO:       {s: A-LHO,           i: Garlic}
+  PIMENTA:    {s: PI-MEN-TA,       i: Hot pepper}
+  BRÓCOLIS:   {s: BRÓ-CO-LIS,      i: Broccoli}
+  BERINJELA:  {s: BE-RIN-JE-LA,    i: Eggplant}
+  PEPINO:     {s: PE-PI-NO,        i: Cucumber}
+  ALFACE:     {s: AL-FA-CE,        i: Leafy green}
+  COGUMELO:   {s: CO-GU-ME-LO,     i: Mushroom}
+  AMENDOIM:   {s: A-MEN-DO-IM,     i: Peanuts}
+  ERVILHA:    {s: ER-VI-LHA,       i: Pea pod}

@@ -1,0 +1,59 @@
+# Formato: PALAVRA: {s: divisão-silábica, i: nome da pasta do emoji Fluent 3D}
+# O id, o nível e o tipo de cada sílaba são derivados por código (tools/phon.py).
+categoria: animais
+palavras:
+  GATO:       {s: GA-TO,           i: Cat face}
+  PATO:       {s: PA-TO,           i: Duck}
+  SAPO:       {s: SA-PO,           i: Frog}
+  RATO:       {s: RA-TO,           i: Mouse face}
+  VACA:       {s: VA-CA,           i: Cow face}
+  PORCO:      {s: POR-CO,          i: Pig face}
+  CAVALO:     {s: CA-VA-LO,        i: Horse face}
+  MACACO:     {s: MA-CA-CO,        i: Monkey face}
+  LEÃO:       {s: LE-ÃO,           i: Lion}
+  URSO:       {s: UR-SO,           i: Bear}
+  COELHO:     {s: COE-LHO,         i: Rabbit face}
+  ZEBRA:      {s: ZE-BRA,          i: Zebra}
+  GIRAFA:     {s: GI-RA-FA,        i: Giraffe}
+  ELEFANTE:   {s: E-LE-FAN-TE,     i: Elephant}
+  ABELHA:     {s: A-BE-LHA,        i: Honeybee}
+  BORBOLETA:  {s: BOR-BO-LE-TA,    i: Butterfly}
+  FORMIGA:    {s: FOR-MI-GA,       i: Ant}
+  ARANHA:     {s: A-RA-NHA,        i: Spider}
+  PEIXE:      {s: PEI-XE,          i: Fish}
+  BALEIA:     {s: BA-LEI-A,        i: Spouting whale}
+  POLVO:      {s: POL-VO,          i: Octopus}
+  COBRA:      {s: CO-BRA,          i: Snake}
+  JACARÉ:     {s: JA-CA-RÉ,        i: Crocodile}
+  TARTARUGA:  {s: TAR-TA-RU-GA,    i: Turtle}
+  PINTO:      {s: PIN-TO,          i: Baby chick}
+  GALINHA:    {s: GA-LI-NHA,       i: Chicken}
+  OVELHA:     {s: O-VE-LHA,        i: Ewe}
+  LOBO:       {s: LO-BO,           i: Wolf}
+  RAPOSA:     {s: RA-PO-SA,        i: Fox}
+  PANDA:      {s: PAN-DA,          i: Panda}
+  COALA:      {s: CO-A-LA,         i: Koala}
+  CAMELO:     {s: CA-ME-LO,        i: Camel}
+  CANGURU:    {s: CAN-GU-RU,       i: Kangaroo}
+  CORUJA:     {s: CO-RU-JA,        i: Owl}
+  PINGUIM:    {s: PIN-GUIM,        i: Penguin}
+  MORCEGO:    {s: MOR-CE-GO,       i: Bat}
+  CARACOL:    {s: CA-RA-COL,       i: Snail}
+  JOANINHA:   {s: JO-A-NI-NHA,     i: Lady beetle}
+  GOLFINHO:   {s: GOL-FI-NHO,      i: Dolphin}
+  TUBARÃO:    {s: TU-BA-RÃO,       i: Shark}
+  HIPOPÓTAMO: {s: HI-PO-PÓ-TA-MO,  i: Hippopotamus}
+  ÁGUIA:      {s: Á-GUI-A,         i: Eagle}
+  CISNE:      {s: CIS-NE,          i: Swan}
+  PAVÃO:      {s: PA-VÃO,          i: Peacock}
+  PAPAGAIO:   {s: PA-PA-GAI-O,     i: Parrot}
+  CARANGUEJO: {s: CA-RAN-GUE-JO,   i: Crab}
+  CAMARÃO:    {s: CA-MA-RÃO,       i: Shrimp}
+  FOCA:       {s: FO-CA,           i: Seal}
+  MINHOCA:    {s: MI-NHO-CA,       i: Worm}
+  BESOURO:    {s: BE-SOU-RO,       i: Beetle}
+  CABRA:      {s: CA-BRA,          i: Goat}
+  PERU:       {s: PE-RU,           i: Turkey}
+  POMBA:      {s: POM-BA,          i: Dove}
+  MOSQUITO:   {s: MOS-QUI-TO,      i: Mosquito}
+  UNICÓRNIO:  {s: U-NI-CÓR-NIO,    i: Unicorn}

@@ -1,0 +1,20 @@
+categoria: alimentos
+palavras:
+  PÃO:        {s: PÃO,             i: Bread}
+  QUEIJO:     {s: QUEI-JO,         i: Cheese wedge}
+  OVO:        {s: O-VO,            i: Egg}
+  LEITE:      {s: LEI-TE,          i: Glass of milk}
+  BOLO:       {s: BO-LO,           i: Shortcake}
+  SORVETE:    {s: SOR-VE-TE,       i: Ice cream}
+  BISCOITO:   {s: BIS-COI-TO,      i: Cookie}
+  BALA:       {s: BA-LA,           i: Candy}
+  PIRULITO:   {s: PI-RU-LI-TO,     i: Lollipop}
+  CHOCOLATE:  {s: CHO-CO-LA-TE,    i: Chocolate bar}
+  MEL:        {s: MEL,             i: Honey pot}
+  PIPOCA:     {s: PI-PO-CA,        i: Popcorn}
+  SANDUÍCHE:  {s: SAN-DUÍ-CHE,     i: Sandwich}
+  PANQUECA:   {s: PAN-QUE-CA,      i: Pancakes}
+  SUCO:       {s: SU-CO,           i: Cup with straw}
+  ROSQUINHA:  {s: ROS-QUI-NHA,     i: Doughnut}
+  PUDIM:      {s: PU-DIM,          i: Custard}
+  WAFFLE:     {s: WAF-FLE,         i: Waffle,       estrangeira: true}

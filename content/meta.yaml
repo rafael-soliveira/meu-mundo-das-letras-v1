@@ -1,0 +1,18 @@
+# Metadados gerais do app e da mascote.
+app:
+  nome: Meu Mundo das Letras
+  slogan: Aprender a ler é uma aventura mágica!
+
+mascote:
+  nome: Lia          # coruja professora (troque aqui; os áudios são regerados com `tools tts`)
+  especie: coruja
+
+# Vozes neurais pt-BR do edge-tts. A primeira é a voz padrão.
+vozes:
+  padrao: pt-BR-FranciscaNeural   # feminina, clara e didática
+  alternativa: pt-BR-ThalitaMultilingualNeural
+
+# Velocidade das variantes de áudio
+velocidades:
+  normal: "+0%"
+  lento: "-35%"

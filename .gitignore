@@ -1,0 +1,14 @@
+.env
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+dist/
+test-results/
+playwright-report/
+
+# O conteúdo gerado (apps/web/public/generated, assets/audio/tts, assets/images) É versionado:
+# publicar o site não exige rodar o pipeline de TTS (que depende de internet e de um serviço
+# não oficial). Só o áudio BRUTO do serviço de TTS (com silêncio) fica de fora.
+assets/audio/tts-raw/
