@@ -1,0 +1,14 @@
+{
+  // Publicação no Cloudflare (Workers Static Assets): o site é só arquivos estáticos.
+  // `npx wrangler deploy` roda o build abaixo e envia a pasta apps/web/dist.
+  "name": "meu-mundo-das-letras",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "npm ci --prefix apps/web --no-audit --no-fund && npm run build --prefix apps/web"
+  },
+  "assets": {
+    "directory": "./apps/web/dist",
+    // Rotas do app (/mapa, /mundo/1, /jogar/...) devem abrir o app, não dar 404.
+    "not_found_handling": "single-page-application"
+  }
+}
