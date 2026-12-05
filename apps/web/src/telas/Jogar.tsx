@@ -16,8 +16,11 @@ import CacarMotor from "@/jogo/motores/Cacar";
 import CompletarMotor from "@/jogo/motores/Completar";
 import ContarMotor from "@/jogo/motores/Contar";
 import EscolherMotor from "@/jogo/motores/Escolher";
+import ExplicarMotor from "@/jogo/motores/Explicar";
+import FalarMotor from "@/jogo/motores/Falar";
 import MemoriaMotor from "@/jogo/motores/Memoria";
 import MontarMotor from "@/jogo/motores/Montar";
+import { useLetrasDeVoz } from "@/voz/config";
 import { Lia } from "@/mascote/Lia";
 import { liaDiz } from "@/mascote/falar";
 import { useLia } from "@/mascote/liaStore";
@@ -32,6 +35,7 @@ export default function Jogar() {
   const { nivelId = "" } = useParams();
   const { mundos } = useJogo();
   const niveis = useApp((s) => s.niveis);
+  const letrasVoz = useLetrasDeVoz(); // verifica (≤1,5 s) se há voz autorizada e disponível
   const achado = acharNivel(mundos, nivelId);
   if (!achado) return <Navigate to="/mapa" replace />;
 
@@ -41,10 +45,17 @@ export default function Jogar() {
   const liberadoNivel = indice === 0 || liberaProximo(niveis[mundo.niveis[indice - 1].id]);
   if (!mundo.disponivel || !liberadoMundo || !liberadoNivel) return <Navigate to={`/mundo/${mundo.id}`} replace />;
 
-  return <Sessao key={nivelId} nivelId={nivelId} />;
+  if (letrasVoz === undefined) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center text-2xl font-bold text-violet-700" role="status">
+        Carregando…
+      </main>
+    );
+  }
+  return <Sessao key={nivelId} nivelId={nivelId} letrasVoz={letrasVoz} />;
 }
 
-function Sessao({ nivelId }: { nivelId: string }) {
+function Sessao({ nivelId, letrasVoz }: { nivelId: string; letrasVoz: string[] }) {
   const { c, mundos } = useJogo();
   const nav = useNavigate();
   const [params] = useSearchParams();
@@ -54,7 +65,8 @@ function Sessao({ nivelId }: { nivelId: string }) {
 
   // A semente é fixada UMA vez ao abrir o nível (?seed=N a fixa, para testes reproduzíveis).
   const [seedBase] = useState(() => Number(params.get("seed")) || Date.now() >>> 0);
-  const gerar = (t: number): Entrada[] => nivel.gerar(criarRng(seedBase + t * 7919)).map((rodada) => ({ rodada, reforco: false }));
+  const gerar = (t: number): Entrada[] =>
+    nivel.gerar(criarRng(seedBase + t * 7919), { voz: letrasVoz }).map((rodada) => ({ rodada, reforco: false }));
 
   const [tentativa, setTentativa] = useState(0);
   const [entradas, setEntradas] = useState<Entrada[]>(() => gerar(0));
@@ -90,7 +102,8 @@ function Sessao({ nivelId }: { nivelId: string }) {
     const e = entradas[i];
     void registrarTentativas(res.itens.map((it) => ({ skill: it.skill, acertouPrimeira: it.acertouPrimeira, chute: it.chute, nivelId, motor: e.rodada.motor })));
     let novas = entradas;
-    if (!e.reforco && res.itens.length > 0) {
+    // Falar no microfone NÃO vale estrela e NÃO volta como reforço: fala nunca bloqueia o avanço.
+    if (!e.reforco && res.itens.length > 0 && e.rodada.motor !== "falar") {
       pontuadas.current.push(res.itens.every((x) => x.acertouPrimeira));
       // O que errou volta no fim da sessão (uma vez): reforço antes de avançar.
       if (res.erros > 0 && e.rodada.motor !== "memoria") novas = [...entradas, { rodada: e.rodada, reforco: true }];
@@ -127,11 +140,11 @@ function Sessao({ nivelId }: { nivelId: string }) {
       </header>
 
       <div className="flex items-center justify-center gap-2 px-4">
-        <button type="button" data-testid="repetir-instrucao" aria-label="Repetir a instrução" onClick={() => void tocar(`instr-${e.rodada.instrucao}`)} className="h-12 w-12 rounded-full bg-violet-500 text-xl text-white shadow">🔊</button>
+        <button type="button" data-testid="repetir-instrucao" aria-label="Repetir a instrução" onClick={() => void tocar(`instr-${e.rodada.instrucao}`)} className="h-12 w-12 shrink-0 rounded-full bg-violet-500 text-xl text-white shadow">🔊</button>
         <p data-testid="instrucao" className="text-xl font-extrabold text-violet-800">{instrucao?.texto}</p>
       </div>
 
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-36">
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-44">
         <Motor key={`${tentativa}-${i}`} {...props} />
       </main>
 
@@ -153,6 +166,8 @@ function Motor(p: { rodada: Rodada; bundle: import("@/content/types").Bundle; on
     case "completar": return <CompletarMotor {...p} rodada={r} />;
     case "bolhas": return <BolhasMotor {...p} rodada={r} />;
     case "contar": return <ContarMotor {...p} rodada={r} />;
+    case "explicar": return <ExplicarMotor {...p} rodada={r} />;
+    case "falar": return <FalarMotor {...p} rodada={r} />;
   }
 }
 

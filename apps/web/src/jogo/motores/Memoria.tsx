@@ -65,7 +65,7 @@ export default function MemoriaMotor({ rodada, bundle, onFim }: MotorProps<Memor
 
   const colunas = cartas.length <= 6 ? "grid-cols-3" : "grid-cols-4";
   return (
-    <div className="flex h-full items-center justify-center" data-motor="memoria" data-pares={JSON.stringify(rodada.pares.map((p) => [`${p.id}|a`, `${p.id}|b`]))}>
+    <div className="flex min-h-full items-center justify-center" data-motor="memoria" data-pares={JSON.stringify(rodada.pares.map((p) => [`${p.id}|a`, `${p.id}|b`]))}>
       <ul className={`grid w-full max-w-3xl gap-3 ${colunas}`}>
         {cartas.map((c) => {
           const aberta = viradas.includes(c.id) || achados.includes(c.par);

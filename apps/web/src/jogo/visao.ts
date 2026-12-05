@@ -14,7 +14,7 @@ export function visaoLetra(c: Indexed, id: string, caixa: Caixa = "ambas"): Visa
 export function visaoLetraComExemplo(c: Indexed, id: string): Visao {
   const l = c.letraPorId.get(id)!;
   const ex = c.palavraPorId.get(l.exemplo)!;
-  return { ...visaoLetra(c, id, "ambas"), audio: l.audioSom, imagem: `${GENERATED}/${ex.imagem}` };
+  return { ...visaoLetra(c, id, "ambas"), audio: l.audioSom, imagem: `${GENERATED}/${ex.imagem}`, imagemRotulo: ex.texto };
 }
 
 export function visaoVogal(c: Indexed, id: string): Visao {

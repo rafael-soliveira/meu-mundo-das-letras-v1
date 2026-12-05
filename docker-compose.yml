@@ -27,12 +27,12 @@ services:
       timeout: 5s
       retries: 5
 
-  # ---- Reconhecimento de voz local (sem nuvem). Motores reais entram no M4 ----
+  # ---- Reconhecimento de voz local (Vosk pt-BR, sem nuvem; o áudio não é gravado) ----
   speech:
     build: ./services/speech
     restart: unless-stopped
     volumes:
-      - speech-models:/models
+      - speech-models:/cache # reservado para um 2º motor (faster-whisper)
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8001/speech/health')"]
       interval: 15s
@@ -74,6 +74,15 @@ services:
       - ./apps/web:/app
       - web-node-modules:/app/node_modules
 
+  # ---- Testes do reconhecimento de voz (áudios reais de letras) ----
+  speech-test:
+    build: ./services/speech
+    profiles: ["test"]
+    working_dir: /srv
+    entrypoint: ["pytest", "-q", "-s"]
+    volumes:
+      - ./services/speech/tests:/srv/tests:ro
+
   # ---- Testes da API ----
   api-test:
     build: ./services/api
@@ -96,6 +105,7 @@ services:
       BASE_URL: https://${HOST_IP:-localhost}
     volumes:
       - ./tests/e2e/specs:/e2e/specs:ro
+      - ./tests/e2e/fixtures:/e2e/fixtures:ro
       - ./tests/e2e/playwright.config.ts:/e2e/playwright.config.ts:ro
     depends_on:
       - caddy

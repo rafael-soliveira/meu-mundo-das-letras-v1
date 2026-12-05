@@ -59,7 +59,19 @@ async function esperar(page: Page, ms = 350) {
   await page.waitForTimeout(ms);
 }
 
-async function resolver(page: Page, motor: string, errar: boolean) {
+/** "rodada/passo" atual: muda a cada passo, mesmo entre rodadas seguidas do mesmo tipo. */
+async function posicao(page: Page, raiz: ReturnType<Page["locator"]>): Promise<string> {
+  // `getAttribute` ESPERA o elemento aparecer: na troca de tela (fase terminando) a sessão some e
+  // a chamada ficaria bloqueada. Por isso só lemos o atributo se o elemento existe agora.
+  if (await page.getByTestId("resultado").count()) return "fim";
+  const sessao = page.getByTestId("sessao");
+  if (!(await sessao.count())) return "transicao";
+  const rodada = await sessao.getAttribute("data-rodada", { timeout: 1000 }).catch(() => "transicao");
+  const passo = (await raiz.count()) ? await raiz.getAttribute("data-passo", { timeout: 1000 }).catch(() => "-") : "-";
+  return `${rodada}/${passo}`;
+}
+
+export async function resolver(page: Page, motor: string, errar: boolean) {
   const raiz = page.locator(`[data-motor="${motor}"]`);
   switch (motor) {
     case "apresentar": {
@@ -127,15 +139,49 @@ async function resolver(page: Page, motor: string, errar: boolean) {
     case "bolhas": {
       for (let k = 0; k < 14; k++) {
         if (!(await raiz.count())) return;
-        const passo = await raiz.getAttribute("data-passo");
+        const antes = await posicao(page, raiz);
         const correta = (await raiz.getAttribute("data-correta"))!;
         if (errar && k === 0) {
           await raiz.locator(`[data-chave]:not([data-chave="${correta}"])`).first().click();
           await esperar(page);
         }
         await raiz.locator(`[data-chave="${correta}"]`).click();
-        await expect.poll(async () => ((await raiz.count()) ? await raiz.getAttribute("data-passo") : "fim"), { timeout: 15_000 }).not.toBe(passo);
+        try {
+          await expect.poll(() => posicao(page, raiz), { timeout: 15_000 }).not.toBe(antes);
+        } catch {
+          const estado = await page.evaluate(() => ({
+            rodada: document.querySelector('[data-testid="sessao"]')?.getAttribute("data-rodada"),
+            motorAtual: document.querySelector('[data-testid="sessao"]')?.getAttribute("data-motor-atual"),
+            raizBolhas: document.querySelector('[data-motor="bolhas"]')?.getAttribute("data-passo") ?? "ausente",
+            audios: ((window as unknown as { __audioLog?: string[] }).__audioLog ?? []).slice(-6),
+            bolhas: [...document.querySelectorAll('[data-testid^="bolha-"]')].map((b) => `${b.getAttribute("data-chave")}${(b as HTMLButtonElement).disabled ? "(off)" : ""}`),
+            lia: document.querySelector('[data-testid="lia-fala"]')?.textContent ?? "",
+            texto: document.body.innerText.replace(/\n+/g, " | ").slice(0, 200),
+          }));
+          throw new Error(`bolhas travou no passo ${antes} (correta=${correta}, errar=${errar}): ${JSON.stringify(estado)}`);
+        }
       }
+      return;
+    }
+    case "explicar": {
+      // lição que ENSINA: toca as duas vogais, junta, vê o exemplo e continua (um passo por vez).
+      // Resolve só ESTA rodada: se já houver outra lição em seguida, quem chamou a resolve depois.
+      const rodada0 = await page.getByTestId("sessao").getAttribute("data-rodada");
+      for (let k = 0; k < 8; k++) {
+        if (!(await raiz.count()) || (await page.getByTestId("sessao").getAttribute("data-rodada")) !== rodada0) return;
+        const antes = await posicao(page, raiz);
+        if ((await raiz.getAttribute("data-juntou")) !== "true") {
+          await page.getByTestId("vogal-a").click();
+          await page.getByTestId("vogal-b").click();
+          await page.getByTestId("juntar").click();
+        }
+        await page.getByTestId("continuar").click();
+        await expect.poll(() => posicao(page, raiz), { timeout: 15_000 }).not.toBe(antes);
+      }
+      return;
+    }
+    case "falar": {
+      await page.getByTestId("pular").click(); // sem microfone nos testes comuns: pular nunca bloqueia
       return;
     }
     default:
@@ -152,7 +198,7 @@ export async function jogarNivel(page: Page, opts: Opcoes = {}): Promise<{ motor
 
   for (let guarda = 0; guarda < 40; guarda++) {
     await expect(sessao.or(resultado)).toBeVisible({ timeout: 20_000 });
-    if (await resultado.isVisible()) return { motores, rodadas: motores.length };
+    if (await resultado.count()) return { motores, rodadas: motores.length };
 
     const motor = (await sessao.getAttribute("data-motor-atual"))!;
     const indice = (await sessao.getAttribute("data-rodada"))!;
@@ -171,9 +217,27 @@ export async function jogarNivel(page: Page, opts: Opcoes = {}): Promise<{ motor
     await resolver(page, motor, !!opts.errar && !reforco);
     marcador = proximoMarcador;
 
-    await expect
-      .poll(async () => ((await resultado.isVisible()) ? "fim" : (await sessao.getAttribute("data-rodada").catch(() => "fim")) + (await sessao.getAttribute("data-reforco").catch(() => ""))), { timeout: 25_000 })
-      .not.toBe(indice + String(reforco));
+    try {
+      await expect
+        .poll(async () => {
+          if (await resultado.count()) return "fim";
+          if (!(await sessao.count())) return "transicao";
+          const r = await sessao.getAttribute("data-rodada", { timeout: 1000 }).catch(() => "transicao");
+          const f = await sessao.getAttribute("data-reforco", { timeout: 1000 }).catch(() => "");
+          return r + f;
+        }, { timeout: 25_000 })
+        .not.toBe(indice + String(reforco));
+    } catch (e) {
+      const estado = await page.evaluate(() => ({
+        rodada: document.querySelector('[data-testid="sessao"]')?.getAttribute("data-rodada") ?? "sem-sessao",
+        resultado: !!document.querySelector('[data-testid="resultado"]'),
+        correta: document.querySelector("[data-correta]")?.getAttribute("data-correta"),
+        opcoes: [...document.querySelectorAll("[data-chave]")].map((b) => `${b.getAttribute("data-chave")}${(b as HTMLButtonElement).disabled ? "(off)" : ""}`),
+        lia: document.querySelector('[data-testid="lia-fala"]')?.textContent ?? "",
+        audios: ((window as unknown as { __audioLog?: string[] }).__audioLog ?? []).slice(-6),
+      })).catch(() => ({ erro: "página fechada" }));
+      throw new Error(`a rodada ${indice} (${motor}${reforco ? ", reforço" : ""}, instrução '${instrucao}', errar=${!!opts.errar && !reforco}) não avançou em 25 s: ${JSON.stringify(estado)}`);
+    }
   }
   throw new Error("o nível não terminou em 40 rodadas");
 }

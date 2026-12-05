@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { tocar } from "@/audio/AudioService";
 import { sfx } from "@/audio/sfx";
 import type { Bundle } from "@/content/types";
@@ -10,10 +10,20 @@ export interface MotorProps<R> {
   onFim: (r: ResultadoRodada) => void;
 }
 
-/** Figura (emoji 3D). Se falhar ao carregar, mostra o texto: nunca fica um buraco na tela. */
-export function Figura({ visao, className = "h-24 w-24" }: { visao: Pick<Visao, "imagem" | "rotulo" | "texto">; className?: string }) {
+/** Figura (emoji 3D). Se falhar ao carregar (rede/cache), mostra o texto da palavra em vez de
+ *  um ícone quebrado: nunca fica um buraco na tela. */
+export function Figura({ visao, className = "h-24 w-24" }: { visao: Pick<Visao, "imagem" | "rotulo" | "imagemRotulo">; className?: string }) {
+  const [falhou, setFalhou] = useState(false);
   if (!visao.imagem) return null;
-  return <img src={visao.imagem} alt={visao.rotulo} draggable={false} className={`${className} select-none object-contain`} />;
+  const nome = visao.imagemRotulo ?? visao.rotulo; // o que a figura REPRESENTA (ex.: "ABACAXI")
+  if (falhou) {
+    return (
+      <span role="img" aria-label={nome} className={`${className} flex select-none items-center justify-center rounded-2xl bg-violet-100 p-1 text-center text-lg font-extrabold leading-tight text-violet-700`}>
+        {nome}
+      </span>
+    );
+  }
+  return <img src={visao.imagem} alt={nome} draggable={false} onError={() => setFalhou(true)} className={`${className} select-none object-contain`} />;
 }
 
 /** Botão grande e tocável (≥ 64px) com áudio opcional. */
@@ -39,6 +49,9 @@ export function Botao({
 export const ouvir = (id: string) => void tocar(id);
 
 /** Texto de uma visão (letra/sílaba/palavra) em tamanho de criança, com fonte clara. */
-export function TextoGrande({ texto, tamanho = "text-6xl" }: { texto: string; tamanho?: string }) {
-  return <span className={`${tamanho} font-extrabold leading-none tracking-wide`}>{texto}</span>;
+export function TextoGrande({ texto, tamanho = "text-6xl", cor = "" }: { texto: string; tamanho?: string; cor?: string }) {
+  return <span className={`${tamanho} ${cor} font-extrabold leading-none tracking-wide`}>{texto}</span>;
 }
+
+/** Cor de destaque (rosa) usada para o que a criança deve OBSERVAR: letra-alvo, palavra-legenda. */
+export const COR_DESTAQUE = "text-fuchsia-600";

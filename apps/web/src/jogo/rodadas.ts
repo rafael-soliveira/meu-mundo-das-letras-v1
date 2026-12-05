@@ -1,8 +1,12 @@
-import type { Indexed } from "@/content/loader";
+import { GENERATED, type Indexed } from "@/content/loader";
 import type { Silaba } from "@/content/types";
 import { amostrar, embaralhar, type Rng } from "./rng";
-import type { Apresentar, Bolhas, Cacar, Completar, Contar, Escolher, Memoria, Montar, Visao } from "./tipos";
-import { visaoPalavraCompleta, visaoPalavraImagem, visaoSilaba, type Caixa } from "./visao";
+import type { Apresentar, Bolhas, Cacar, Completar, Contar, Escolher, Explicar, Falar, Memoria, Montar, Visao } from "./tipos";
+import {
+  visaoEnc, visaoLetra, visaoPalavraCompleta, visaoPalavraImagem, visaoPalavraTexto, visaoSilaba, visaoVogal, type Caixa,
+} from "./visao";
+
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /* ---------------------------- escolha de distratores ---------------------------- */
 
@@ -149,6 +153,126 @@ export function rContar(c: Indexed, rng: Rng, palavraId: string): Contar {
     silabas: p.silabas.map((sid, i) => visaoSilaba(c, sid, `${i}:${sid}`)),
     correta: n, opcoes: [...new Set(opcoes)].sort((a, b) => a - b), skill: `pal:${palavraId}`,
   };
+}
+
+/* --------------------- atividades novas (variedade e ensino) --------------------- */
+
+/** Figura da palavra + a palavra ESCRITA ao lado, em outra cor (liga imagem e texto). */
+export function promptPalavra(c: Indexed, palavraId: string): NonNullable<Escolher["prompt"]> {
+  const p = c.palavraPorId.get(palavraId)!;
+  return { audio: p.audio, imagem: `${GENERATED}/${p.imagem}`, rotulo: p.texto, legenda: p.texto };
+}
+
+/** Caça às sílabas: encontre todas as iguais à pedida entre sílabas parecidas. */
+export function rCacarSilaba(c: Indexed, rng: Rng, silabaId: string): Cacar {
+  const s = c.silabaPorId.get(silabaId)!;
+  const nAlvos = 3 + (rng() < 0.5 ? 1 : 0);
+  const outras = silabasVizinhas(c, silabaId, 6, rng).map((id) => c.silabaPorId.get(id)!.texto);
+  const celulas = embaralhar(
+    [
+      ...Array.from({ length: nAlvos }, () => ({ texto: s.texto, ehAlvo: true })),
+      ...Array.from({ length: 12 - nAlvos }, (_, i) => ({ texto: outras[i % outras.length], ehAlvo: false })),
+    ],
+    rng,
+  ).map((x, i) => ({ chave: `c${i}`, ...x }));
+  return { motor: "cacar", instrucao: "silaba-igual", skill: `sil:${silabaId}`, alvo: visaoSilaba(c, silabaId), celulas };
+}
+
+/** Lição preliminar: duas vogais juntas formam um som novo. Não pontua. */
+export function rExplicar(c: Indexed, encIds: string[]): Explicar {
+  return {
+    motor: "explicar",
+    instrucao: "encontro-explica",
+    passos: encIds.map((id) => {
+      const e = c.encPorId.get(id)!;
+      const letras = fold(e.texto);
+      const ex = c.palavraPorId.get(e.exemplo)!;
+      return {
+        a: visaoVogal(c, letras[0]),
+        b: visaoVogal(c, letras[1]),
+        juntas: visaoEnc(c, id),
+        exemplo: visaoPalavraCompleta(c, e.exemplo),
+        destaque: [fold(ex.texto).indexOf(letras), letras.length] as [number, number],
+      };
+    }),
+  };
+}
+
+/** Falar o nome da letra no microfone. */
+export function rFalar(c: Indexed, letraId: string): Falar {
+  return { motor: "falar", instrucao: "fale-letra", letra: visaoLetra(c, letraId, "ambas"), esperado: letraId };
+}
+
+/** Memória: a palavra escrita combina com a figura. */
+export function rMemoriaPalavras(c: Indexed, ids: string[]): Memoria {
+  return rMemoria(ids.map((id) => ({ id: `pal:${id}`, skill: `pal:${id}`, a: visaoPalavraImagem(c, id), b: visaoPalavraTexto(c, id) })), "ache-par");
+}
+
+/** "Leia e escolha": a palavra aparece escrita e SEM áudio; a criança lê e escolhe a figura. */
+export function rLeiaEscolha(c: Indexed, rng: Rng, palavraId: string): Escolher {
+  const p = c.palavraPorId.get(palavraId)!;
+  return rEscolherVendo(
+    rng, { texto: p.texto, rotulo: p.texto }, visaoPalavraImagem(c, palavraId),
+    palavrasDistratoras(c, palavraId, 2, rng).map((o) => visaoPalavraImagem(c, o)), "imagem", "leia-escolha",
+  );
+}
+
+/** Primeira sílaba -> palavras que começam com ela (só grupos com 2+ palavras). */
+function gruposPorPrimeiraSilaba(c: Indexed): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const p of c.bundle.palavras) if (!p.estrangeira && p.silabas.length > 1) m.set(p.silabas[0], [...(m.get(p.silabas[0]) ?? []), p.id]);
+  for (const [k, v] of m) if (v.length < 2) m.delete(k);
+  return m;
+}
+function gruposPorUltimaSilaba(c: Indexed): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const p of c.bundle.palavras) if (!p.estrangeira && p.silabas.length > 1) m.set(p.silabas[p.silabas.length - 1], [...(m.get(p.silabas[p.silabas.length - 1]) ?? []), p.id]);
+  for (const [k, v] of m) if (v.length < 2) m.delete(k);
+  return m;
+}
+
+/** Palavras que têm uma "parceira" (mesma 1ª ou última sílaba): base de "mesmo som" e "rima". */
+export const palavrasComParceiraInicial = (c: Indexed) => [...gruposPorPrimeiraSilaba(c).values()].flat();
+export const palavrasComRima = (c: Indexed) => [...gruposPorUltimaSilaba(c).values()].flat();
+
+/** "Qual palavra começa com o mesmo som?" (mesma 1ª sílaba: CASA/CAMA, sem ambiguidade de C e G). */
+export function rMesmoSom(c: Indexed, rng: Rng, palavraId: string): Escolher | null {
+  const p = c.palavraPorId.get(palavraId)!;
+  const parceiras = (gruposPorPrimeiraSilaba(c).get(p.silabas[0]) ?? []).filter((x) => x !== palavraId);
+  if (parceiras.length === 0) return null;
+  const certa = amostrar(parceiras, 1, rng)[0];
+  const outras = amostrar(
+    c.bundle.palavras.filter((x) => x.id !== palavraId && x.silabas[0] !== p.silabas[0] && x.id[0] !== p.id[0]).map((x) => x.id), 2, rng,
+  );
+  return rEscolherVendo(rng, promptPalavra(c, palavraId), visaoPalavraImagem(c, certa), outras.map((o) => visaoPalavraImagem(c, o)), "imagem", "mesmo-som");
+}
+
+/** "Qual palavra termina com o mesmo som?" (mesma última sílaba: GATO/PATO/RATO). */
+export function rRima(c: Indexed, rng: Rng, palavraId: string): Escolher | null {
+  const p = c.palavraPorId.get(palavraId)!;
+  const ultima = p.silabas[p.silabas.length - 1];
+  const parceiras = (gruposPorUltimaSilaba(c).get(ultima) ?? []).filter((x) => x !== palavraId);
+  if (parceiras.length === 0) return null;
+  const certa = amostrar(parceiras, 1, rng)[0];
+  const outras = amostrar(
+    c.bundle.palavras.filter((x) => x.id !== palavraId && !x.estrangeira && x.silabas[x.silabas.length - 1] !== ultima).map((x) => x.id), 2, rng,
+  );
+  return rEscolherVendo(rng, promptPalavra(c, palavraId), visaoPalavraImagem(c, certa), outras.map((o) => visaoPalavraImagem(c, o)), "imagem", "rima");
+}
+
+/** "Com qual letra a palavra termina?" — palavras que terminam em vogal. */
+export function palavrasTerminadasEmVogal(c: Indexed): string[] {
+  // última letra ESCRITA é A, E, I, O ou U (sem acento/til: JACARÉ, ÍMÃ e LEÃO ficam de fora)
+  return c.bundle.palavras.filter((p) => !p.estrangeira && p.silabas.length > 0 && "AEIOU".includes(p.texto.slice(-1))).map((p) => p.id);
+}
+export function rLetraFinal(c: Indexed, rng: Rng, palavraId: string): Escolher {
+  const p = c.palavraPorId.get(palavraId)!;
+  const ultima = p.texto.slice(-1).toLowerCase();
+  const vogais = ["a", "e", "i", "o", "u"];
+  return rEscolherVendo(
+    rng, promptPalavra(c, palavraId), visaoVogal(c, ultima),
+    distratores(vogais, ultima, 2, rng).map((v) => visaoVogal(c, v)), "texto", "letra-final",
+  );
 }
 
 export const silabasDaFamilia = (c: Indexed, familia: string): Silaba[] =>

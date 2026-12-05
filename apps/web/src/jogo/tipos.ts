@@ -9,6 +9,9 @@ export interface Visao {
   audio: string; // id do áudio principal
   audioLento?: string;
   rotulo: string; // texto de acessibilidade
+  /** Rótulo da FIGURA em si (leitor de tela e texto de reserva se a imagem não carregar). Em uma
+   *  letra com figura de exemplo é a palavra ("ABACAXI"), não "letra A". */
+  imagemRotulo?: string;
 }
 
 export interface ResultadoItem {
@@ -35,8 +38,9 @@ export interface Apresentar extends Base {
 
 export interface Escolher extends Base {
   motor: "escolher";
-  /** o que a criança vê/ouve para decidir */
-  prompt: { audio?: string; texto?: string; imagem?: string; rotulo: string };
+  /** o que a criança vê/ouve para decidir. `legenda`: a palavra ESCRITA ao lado da figura, em
+   *  outra cor. Sem `audio`, a criança precisa LER (atividade "leia e escolha"). */
+  prompt: { audio?: string; texto?: string; imagem?: string; rotulo: string; legenda?: string };
   opcoes: Visao[];
   modoOpcoes: "texto" | "imagem";
   correta: string; // chave da opção correta
@@ -89,7 +93,26 @@ export interface Contar extends Base {
   skill: string;
 }
 
-export type Rodada = Apresentar | Escolher | Memoria | Cacar | Montar | Completar | Bolhas | Contar;
+/** Lição que ENSINA (sem pontuar): duas vogais se juntam e formam um som novo (AI, EI, OU...). */
+export interface Explicar extends Base {
+  motor: "explicar";
+  passos: {
+    a: Visao; // 1ª vogal
+    b: Visao; // 2ª vogal
+    juntas: Visao; // o encontro (áudio do som novo)
+    exemplo: Visao; // palavra com figura
+    destaque: [number, number]; // onde o encontro aparece na palavra: [início, tamanho]
+  }[];
+}
+
+/** Falar no microfone o nome da letra. Reconhecimento REAL (serviço de voz do PC); nunca pune. */
+export interface Falar extends Base {
+  motor: "falar";
+  letra: Visao; // a letra a falar (o áudio é o nome dela, usado como modelo)
+  esperado: string; // id da letra ("b")
+}
+
+export type Rodada = Apresentar | Escolher | Memoria | Cacar | Montar | Completar | Bolhas | Contar | Explicar | Falar;
 export type Motor = Rodada["motor"];
 
 export interface NivelDef {
@@ -98,7 +121,15 @@ export interface NivelDef {
   titulo: string;
   icone: string;
   desafio?: boolean;
-  gerar: (rng: import("./rng").Rng) => Rodada[];
+  gerar: (rng: import("./rng").Rng, opts?: GerarOpts) => Rodada[];
+}
+
+/** Opções de geração de um nível. */
+export interface GerarOpts {
+  /** Letras que podem ser FALADAS no microfone agora. Vazio/ausente = sem atividades de voz
+   *  (os responsáveis não autorizaram, ou o serviço de voz não está no ar, ou a letra não é
+   *  reconhecida de forma confiável). */
+  voz?: string[];
 }
 
 export interface MundoDef {

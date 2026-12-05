@@ -11,6 +11,7 @@ import Mapa from "./telas/Mapa";
 import Mundo from "./telas/Mundo";
 import Responsaveis from "./telas/Responsaveis";
 import Splash from "./telas/Splash";
+import VozTeste from "./telas/VozTeste";
 
 /** Rotas da criança: precisam do conteúdo E do progresso salvo carregados. Sem esperar o
  *  progresso, os guardas de "fase bloqueada" veriam tudo vazio e expulsariam a criança. */
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="*" element={<Splash />} />
       </Route>
       <Route path="/responsaveis" element={<Responsaveis />} />
+      <Route path="/voz-teste" element={<VozTeste />} />
       <Route path="/diagnostico" element={<DiagnosticsPage />} />
       <Route path="/conteudo" element={<ContentPage />} />
     </Routes>

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { parar, tocar } from "@/audio/AudioService";
+import { modoRapido, parar, tocar } from "@/audio/AudioService";
 import type { Bundle } from "@/content/types";
 import { liaDiz } from "@/mascote/falar";
 import { useLia } from "@/mascote/liaStore";
@@ -7,13 +7,36 @@ import { festaDeAcerto } from "./celebracao";
 
 let acertos = 0;
 
-/** Acerto: som alegre + confete + Lia feliz. A fala de elogio vem em acertos alternados,
- *  para o elogio não virar ruído nem criar dependência de recompensa a cada clique. */
-export async function acertou(bundle: Bundle, opts: { elogiar?: boolean } = {}): Promise<void> {
+/** Pausa (ms) entre acertar e a professora repetir o som: dá tempo de a criança ver a festa e
+ *  perceber que acertou, antes de ouvir a letra/sílaba/palavra de novo. */
+export const ATRASO_REPETIR_MS = 1100;
+/** Pausa (ms) depois de repetir o som, antes do elogio ou da próxima atividade. */
+export const ATRASO_APOS_REPETIR_MS = 450;
+
+/** Espera `ms`. Nos testes automáticos (modo rápido) não espera. */
+export const esperar = (ms: number) => (modoRapido() ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
+
+/**
+ * Acerto: som alegre + confete + Lia feliz, nesta ORDEM:
+ *   1. festa visual e som de acerto;
+ *   2. pausa;
+ *   3. a professora repete o som (`audios`), cada um por inteiro;
+ *   4. elogio falado, só em acertos alternados (não vira ruído nem dependência de recompensa).
+ * Antes, o som repetido começava na hora e cortava o elogio no meio.
+ */
+export async function acertou(bundle: Bundle, opts: { audios?: string[]; elogiar?: boolean; atraso?: number } = {}): Promise<void> {
   festaDeAcerto();
   acertos++;
+  useLia.getState().definir("feliz");
+  const audios = opts.audios ?? [];
+  if (audios.length > 0) {
+    await esperar(opts.atraso ?? ATRASO_REPETIR_MS);
+    for (const a of audios) {
+      await tocar(a);
+      await esperar(ATRASO_APOS_REPETIR_MS);
+    }
+  }
   if (opts.elogiar !== false && acertos % 2 === 1) await liaDiz(bundle, "acerto", "feliz");
-  else useLia.getState().definir("feliz");
 }
 
 /** Erro: NUNCA som negativo. A Lia incentiva com uma frase gentil. */

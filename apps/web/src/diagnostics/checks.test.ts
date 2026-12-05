@@ -20,10 +20,22 @@ describe("diagnóstico", () => {
     expect((await checkApi()).state).toBe("warn");
   });
 
-  it("voz: serviço no ar sem motor NÃO é reportado como disponível", async () => {
+  it("voz: serviço no ar sem modelo carregado NÃO é reportado como disponível", async () => {
     stubFetch(async () => new Response(JSON.stringify({ status: "ok", recognitionAvailable: false })));
     const r = await checkSpeech();
     expect(r.state).toBe("warn");
-    expect(r.detail).toContain("ouça e repita");
+    expect(r.detail).toContain("não carregou");
+  });
+
+  it("voz: disponível mostra as letras reconhecidas", async () => {
+    stubFetch(async () => new Response(JSON.stringify({ status: "ok", recognitionAvailable: true, letras: ["a", "b"] })));
+    const r = await checkSpeech();
+    expect(r.state).toBe("ok");
+    expect(r.detail).toContain("A B");
+  });
+
+  it("voz: site sem servidor (devolve HTML) vira indisponível, não erro", async () => {
+    stubFetch(async () => new Response("<!doctype html><html></html>", { headers: { "content-type": "text/html" } }));
+    expect((await checkSpeech()).state).toBe("warn");
   });
 });

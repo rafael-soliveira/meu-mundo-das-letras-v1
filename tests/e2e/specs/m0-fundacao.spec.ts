@@ -35,10 +35,12 @@ test("rota /diagnostico carrega direto (SPA) e botão Voltar funciona", async ({
   await expect(page.getByRole("heading", { name: "Meu Mundo das Letras" })).toBeVisible();
 });
 
-test("diagnóstico mostra API ok e NÃO finge que a voz está disponível", async ({ page }) => {
+test("diagnóstico mostra API ok e informa a verdade sobre a voz (no ar, com as letras que reconhece)", async ({ page }) => {
   await page.goto("/diagnostico");
   await expect(page.getByTestId("check-api")).toHaveAttribute("data-state", "ok");
-  await expect(page.getByTestId("check-speech")).toHaveAttribute("data-state", "warn");
+  // O serviço de voz (Vosk) está no ar: o diagnóstico diz as letras que ele realmente reconhece
+  await expect(page.getByTestId("check-speech")).toHaveAttribute("data-state", "ok");
+  await expect(page.getByTestId("check-speech")).toContainText("A B C D E H I J K L M Q S T U V Y");
   await expect(page.getByTestId("check-https")).toHaveAttribute("data-state", "ok");
 });
 

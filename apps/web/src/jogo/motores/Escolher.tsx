@@ -1,8 +1,17 @@
 import { useRef, useState } from "react";
 import { tocar } from "@/audio/AudioService";
-import { acertou, errou, useAbertura } from "../feedback";
+import { acertou, errou, esperar, useAbertura } from "../feedback";
 import type { Escolher, Visao } from "../tipos";
-import { Botao, Figura, TextoGrande, type MotorProps } from "./comum";
+import { Botao, COR_DESTAQUE, Figura, TextoGrande, type MotorProps } from "./comum";
+
+/** Palavras longas (HELICÓPTERO) precisam de letra menor para continuar ao lado da figura. */
+function tamanhoDaLegenda(palavra: string): string {
+  const n = palavra.length;
+  if (n <= 5) return "text-4xl sm:text-5xl";
+  if (n <= 7) return "text-3xl sm:text-4xl";
+  if (n <= 9) return "text-2xl sm:text-3xl";
+  return "text-xl sm:text-2xl";
+}
 
 /** Escute/veja e escolha. Erro = dica gentil (opção apagada, som repetido); 2 erros destacam a certa. */
 export default function EscolherMotor({ rodada, bundle, onFim }: MotorProps<Escolher>) {
@@ -18,9 +27,9 @@ export default function EscolherMotor({ rodada, bundle, onFim }: MotorProps<Esco
     ocupado.current = true;
     if (op.chave === rodada.correta) {
       setCerta(true);
-      void acertou(bundle);
-      await tocar(op.audio);
-      await new Promise((r) => setTimeout(r, 350));
+      // festa → pausa → a professora repete o som por inteiro → (elogio alternado)
+      await acertou(bundle, { audios: [op.audio] });
+      await esperar(250);
       onFim({ itens: [{ skill: rodada.skill, acertouPrimeira: erros.current === 0, chute: rodada.chute }], erros: erros.current });
       return;
     }
@@ -32,21 +41,31 @@ export default function EscolherMotor({ rodada, bundle, onFim }: MotorProps<Esco
     ocupado.current = false;
   }
 
+  const ouvirPrompt = () => rodada.prompt.audio && void tocar(rodada.prompt.audio);
   const dica = erradas.length >= 2;
   const n = rodada.opcoes.length;
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5" data-motor="escolher" data-correta={rodada.correta}>
-      <div className="flex min-h-28 items-center justify-center">
+    <div className="flex min-h-full flex-col items-center justify-center gap-5" data-motor="escolher" data-correta={rodada.correta}>
+      <div className="flex min-h-28 flex-wrap items-center justify-center gap-3" data-testid="prompt">
         {rodada.prompt.imagem ? (
-          <Botao aria-label={`Ouvir ${rodada.prompt.rotulo}`} onClick={() => rodada.prompt.audio && void tocar(rodada.prompt.audio)} className="bg-white p-3">
-            <Figura visao={{ imagem: rodada.prompt.imagem, rotulo: rodada.prompt.rotulo }} className="h-28 w-28 sm:h-36 sm:w-36" />
-          </Botao>
+          <>
+            <Botao aria-label={`Ouvir ${rodada.prompt.rotulo}`} onClick={ouvirPrompt} className="bg-white p-3">
+              <Figura visao={{ imagem: rodada.prompt.imagem, rotulo: rodada.prompt.rotulo }} className={rodada.prompt.legenda ? "h-24 w-24 sm:h-36 sm:w-36" : "h-28 w-28 sm:h-36 sm:w-36"} />
+            </Botao>
+            {rodada.prompt.legenda && (
+              // A palavra ESCRITA ao lado da figura, em outra cor: liga a imagem ao texto.
+              // O tamanho da letra acompanha o tamanho da palavra para ela SEMPRE caber ao lado.
+              <span data-testid="legenda" className={`min-w-0 rounded-2xl bg-fuchsia-50 px-4 py-3 ring-4 ring-fuchsia-200 ${COR_DESTAQUE}`}>
+                <TextoGrande texto={rodada.prompt.legenda} tamanho={tamanhoDaLegenda(rodada.prompt.legenda)} />
+              </span>
+            )}
+          </>
         ) : rodada.prompt.texto ? (
-          <Botao aria-label={`Ouvir ${rodada.prompt.rotulo}`} onClick={() => rodada.prompt.audio && void tocar(rodada.prompt.audio)} className="bg-white px-8 py-4">
-            <TextoGrande texto={rodada.prompt.texto} tamanho="text-7xl" />
+          <Botao aria-label={`Ouvir ${rodada.prompt.rotulo}`} onClick={ouvirPrompt} className="bg-fuchsia-50 px-8 py-4 ring-4 ring-fuchsia-200">
+            <TextoGrande texto={rodada.prompt.texto} tamanho="text-7xl" cor={COR_DESTAQUE} />
           </Botao>
         ) : (
-          <Botao data-testid="ouvir-de-novo" aria-label="Ouvir de novo" onClick={() => rodada.prompt.audio && void tocar(rodada.prompt.audio)} className="bg-violet-500 px-8 py-5 text-5xl text-white">
+          <Botao data-testid="ouvir-de-novo" aria-label="Ouvir de novo" onClick={ouvirPrompt} className="bg-violet-500 px-8 py-5 text-5xl text-white">
             🔊
           </Botao>
         )}

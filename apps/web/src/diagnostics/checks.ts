@@ -85,21 +85,22 @@ export async function checkApi(): Promise<CheckResult> {
 
 export async function checkSpeech(): Promise<CheckResult> {
   try {
-    const j = (await getJson("/speech/health")) as { recognitionAvailable: boolean };
+    const j = (await getJson("/speech/health")) as { recognitionAvailable: boolean; letras?: string[] };
+    const letras = (j.letras ?? []).map((l) => l.toUpperCase()).join(" ");
     return {
       id: "speech",
       label: "Reconhecimento de voz",
       state: j.recognitionAvailable ? "ok" : "warn",
       detail: j.recognitionAvailable
-        ? "Disponível."
-        : "Serviço no ar, mas o reconhecimento ainda não está instalado (chega no marco M4). As atividades de voz ficam só em “ouça e repita”.",
+        ? `Disponível. Letras que ele reconhece: ${letras}. (Ligue as atividades de voz em Responsáveis.)`
+        : "O serviço está no ar, mas o modelo de voz não carregou. As atividades de falar não aparecem; o resto funciona.",
     };
   } catch {
     return {
       id: "speech",
       label: "Reconhecimento de voz",
       state: "warn",
-      detail: "Serviço de voz inacessível. As atividades de voz ficam só em “ouça e repita”.",
+      detail: "Indisponível neste endereço (roda só no PC de casa). As atividades de falar não aparecem; o resto funciona.",
     };
   }
 }

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { estaMudo, setMudo } from "@/audio/AudioService";
 import { useApp } from "@/db/store";
+import { pedirPermissaoMicrofone } from "@/voz/gravar";
+import { definirVozPermitida, vozPermitida } from "@/voz/config";
+import { consultarVoz } from "@/voz/servico";
 
 /** Portão simples contra toques acidentais da criança. (PIN de verdade chega no M3.) */
 function Portao({ onAbrir }: { onAbrir: () => void }) {
@@ -28,6 +31,68 @@ function Portao({ onAbrir }: { onAbrir: () => void }) {
       </div>
       {errou && <p className="text-sm text-rose-600">Tente de novo.</p>}
     </div>
+  );
+}
+
+/** Autorização do microfone: desligada por padrão; só o responsável liga (e o navegador pede a permissão). */
+function SecaoVoz() {
+  const [ligada, setLigada] = useState(vozPermitida());
+  const [voz, setVoz] = useState<{ disponivel: boolean; letras: string[] } | null>(null);
+  const [aviso, setAviso] = useState("");
+
+  useEffect(() => {
+    void consultarVoz(true).then(setVoz);
+  }, []);
+
+  async function alternar() {
+    if (ligada) {
+      definirVozPermitida(false);
+      setLigada(false);
+      setAviso("");
+      return;
+    }
+    const estado = await consultarVoz(true);
+    setVoz(estado);
+    if (!estado.disponivel) {
+      setAviso("O serviço de reconhecimento de voz não está disponível neste endereço. Ele roda no PC de casa (veja o README); no site público não existe.");
+      return;
+    }
+    const perm = await pedirPermissaoMicrofone(); // o navegador pergunta aqui, com o responsável presente
+    if (!perm.ok) {
+      setAviso(perm.motivo === "negado" ? "O navegador negou o microfone. Libere nas configurações do site e tente de novo." : "Não foi possível usar o microfone neste aparelho.");
+      return;
+    }
+    definirVozPermitida(true);
+    setLigada(true);
+    setAviso("");
+  }
+
+  return (
+    <section className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow" data-testid="secao-voz">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">Atividades de voz (microfone)</h2>
+        <button
+          type="button" data-testid="alternar-voz" aria-pressed={ligada}
+          onClick={() => void alternar()}
+          className={`rounded-full px-5 py-2 font-bold ${ligada ? "bg-emerald-500 text-white" : "bg-slate-300"}`}
+        >
+          {ligada ? "🎤 Ligadas" : "Desligadas"}
+        </button>
+      </div>
+      <p className="text-sm opacity-80">
+        A criança fala o nome de algumas letras e o PC reconhece a fala. O áudio é analisado na hora e <b>não é gravado nem enviado
+        para a internet</b>. Fala nunca vale estrela nem bloqueia o avanço.
+      </p>
+      {voz && (
+        <p className="text-sm" data-testid="voz-status">
+          {voz.disponivel
+            ? <>Serviço de voz no ar. Letras reconhecidas: <b>{voz.letras.join(" ").toUpperCase()}</b>. As demais não são pedidas, porque o modelo não as reconhece de forma confiável.</>
+            : "Serviço de voz indisponível neste endereço."}
+        </p>
+      )}
+      {aviso && <p className="rounded-xl bg-amber-100 p-2 text-sm font-bold text-amber-800" role="alert" data-testid="voz-aviso">{aviso}</p>}
+      <Link to="/voz-teste" className="rounded-xl bg-violet-100 px-4 py-3 font-bold">Testar o microfone e o reconhecimento</Link>
+    </section>
   );
 }
 
@@ -67,6 +132,8 @@ export default function Responsaveis() {
               <button type="button" data-testid="salvar-nome" disabled={!nome.trim()} onClick={() => void salvarNome(nome)} className="rounded-xl bg-violet-600 px-4 py-2 font-bold text-white disabled:opacity-40">Salvar</button>
             </div>
           </section>
+
+          <SecaoVoz />
 
           <section className="flex items-center justify-between rounded-2xl bg-white p-4 shadow">
             <span className="text-lg font-bold">Som</span>

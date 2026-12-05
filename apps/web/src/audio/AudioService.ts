@@ -63,7 +63,7 @@ function obter(id: string): Howl {
 
 /** Gancho para testes automáticos: com `localStorage["mdl-rapido"]="1"` os áudios são
  *  "reproduzidos" sem esperar o fim (todos os eventos e a lógica continuam iguais). */
-function modoRapido(): boolean {
+export function modoRapido(): boolean {
   try {
     return localStorage.getItem("mdl-rapido") === "1";
   } catch {

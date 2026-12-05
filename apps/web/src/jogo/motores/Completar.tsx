@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { tocar } from "@/audio/AudioService";
-import { acertou, errou, useAbertura } from "../feedback";
+import { acertou, errou, esperar, useAbertura } from "../feedback";
 import type { Completar, Visao } from "../tipos";
 import { Botao, Figura, TextoGrande, type MotorProps } from "./comum";
 
@@ -18,10 +18,9 @@ export default function CompletarMotor({ rodada, bundle, onFim }: MotorProps<Com
     ocupado.current = true;
     if (op.chave === rodada.correta) {
       setCerta(true);
-      void acertou(bundle);
-      await tocar(op.audio);
-      await tocar(rodada.palavra.audio); // a palavra completa
-      await new Promise((r) => setTimeout(r, 300));
+      // festa → pausa → a sílaba que faltava → a palavra completa → (elogio alternado)
+      await acertou(bundle, { audios: [op.audio, rodada.palavra.audio] });
+      await esperar(250);
       onFim({ itens: [{ skill: rodada.skill, acertouPrimeira: erros.current === 0, chute: rodada.chute }], erros: erros.current });
       return;
     }
@@ -36,7 +35,7 @@ export default function CompletarMotor({ rodada, bundle, onFim }: MotorProps<Com
   const dica = erradas.length >= 2;
   const correta = rodada.opcoes.find((o) => o.chave === rodada.correta)!;
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5" data-motor="completar" data-correta={rodada.correta}>
+    <div className="flex min-h-full flex-col items-center justify-center gap-5" data-motor="completar" data-correta={rodada.correta}>
       <Botao aria-label={`Ouvir ${rodada.palavra.rotulo}`} onClick={() => void tocar(rodada.palavra.audio)} className="bg-white p-3">
         <Figura visao={rodada.palavra} className="h-28 w-28 sm:h-36 sm:w-36" />
       </Botao>

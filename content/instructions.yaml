@@ -7,8 +7,12 @@ instrucoes:
   - { id: toque-palavra,      texto: "Toque na palavra que você ouviu." }
   - { id: toque-figura,       texto: "Toque na figura que você ouviu." }
   - { id: letra-igual,        texto: "Encontre a letra igual." }
-  - { id: letra-maiuscula,    texto: "Encontre a letra grande." }
-  - { id: letra-minuscula,    texto: "Encontre a letra pequena." }
+  - { id: letra-maiuscula,    texto: "Encontre a letra maiúscula." }
+  - { id: letra-minuscula,    texto: "Encontre a letra minúscula." }
+  - { id: silaba-igual,       texto: "Encontre a sílaba igual." }
+  - { id: encontro-explica,   texto: "Quando duas vogais ficam juntas, elas fazem um som novo. Vamos ver como?" }
+  - { id: encontro-junte,     texto: "Toque nas duas vogais e depois em juntar." }
+  - { id: fale-letra,         texto: "Toque no microfone e diga o nome da letra." }
   - { id: letra-inicial,      texto: "Com qual letra a palavra começa?" }
   - { id: letra-final,        texto: "Com qual letra a palavra termina?" }
   - { id: letra-falta,        texto: "Qual letra está faltando?" }

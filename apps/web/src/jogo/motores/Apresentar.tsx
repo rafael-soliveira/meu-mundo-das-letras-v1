@@ -23,7 +23,7 @@ export default function ApresentarMotor({ rodada, onFim }: MotorProps<Apresentar
   };
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4" data-motor="apresentar">
+    <div className="flex min-h-full flex-col items-center justify-center gap-4" data-motor="apresentar">
       <ul className={`grid w-full max-w-4xl gap-3 ${colunas}`}>
         {rodada.itens.map((v) => {
           const s = rodada.silabas?.find((x) => x.chave === v.chave);

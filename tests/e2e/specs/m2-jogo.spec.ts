@@ -11,7 +11,7 @@ async function semOverflow(page: Page, onde: string) {
 
 /** Alvos de toque da atividade têm tamanho mínimo confortável para o dedo de uma criança. */
 async function alvosGrandes(page: Page, onde: string) {
-  const seletores = ['[data-testid^="opcao-"]', '[data-testid^="carta-"]', '[data-testid^="celula-"]', '[data-testid^="bolha-"]', '[data-testid^="peca-"]', '[data-testid^="numero-"]', '[data-testid^="item-"]'];
+  const seletores = ['[data-testid^="opcao-"]', '[data-testid^="carta-"]', '[data-testid^="celula-"]', '[data-testid^="bolha-"]', '[data-testid^="peca-"]', '[data-testid^="numero-"]', '[data-testid^="item-"]', '[data-testid^="vogal-"]', '[data-testid="juntar"]'];
   for (const sel of seletores) {
     const caixas = await page.locator(sel).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     for (const [w, h] of caixas) expect(Math.min(w, h), `${sel} em ${onde}: ${w}x${h}`).toBeGreaterThanOrEqual(56);
@@ -71,7 +71,7 @@ test.describe("jogar um nível", () => {
 
     const { motores } = await jogarNivel(page);
     expect(motores).toContain("apresentar");
-    expect(motores.filter((m) => m === "escolher").length).toBeGreaterThanOrEqual(5);
+    expect(motores.filter((m) => m === "escolher").length).toBeGreaterThanOrEqual(4);
 
     await expect(page.getByTestId("resultado")).toHaveAttribute("data-estrelas", "3");
     const ganhos = Number((await page.getByTestId("scrish-ganhos").innerText()).match(/\d+/)![0]);
@@ -164,7 +164,8 @@ test.describe("cada tipo de atividade", () => {
     { mundo: 2, nivel: "m2-vogais-caca", motores: ["cacar", "bolhas"] },
     { mundo: 3, nivel: "m3-fam-bc", motores: ["apresentar", "escolher", "bolhas", "memoria"] },
     { mundo: 4, nivel: "m4-n1-1", motores: ["apresentar", "montar", "completar", "escolher"] },
-    { mundo: 4, nivel: "m4-contar", motores: ["contar"] },
+    { mundo: 4, nivel: "m4-contar", motores: ["contar", "montar"] },
+    { mundo: 2, nivel: "m2-enc-intro", motores: ["explicar", "escolher"] },
   ];
   for (const caso of casos) {
     test(`${caso.nivel}: ${caso.motores.join(", ")} (alvos grandes, sem rolagem lateral, instrução falada)`, async ({ page }) => {
@@ -314,6 +315,6 @@ test.describe("todas as fases dos mundos 1 a 4", () => {
       motores.forEach((m) => motoresVistos.add(m));
       await expect(page.getByTestId("resultado"), id).toHaveAttribute("data-estrelas", "3");
     }
-    expect([...motoresVistos].sort()).toEqual(["apresentar", "bolhas", "cacar", "completar", "contar", "escolher", "memoria", "montar"]);
+    expect([...motoresVistos].sort()).toEqual(["apresentar", "bolhas", "cacar", "completar", "contar", "escolher", "explicar", "memoria", "montar"]);
   });
 });

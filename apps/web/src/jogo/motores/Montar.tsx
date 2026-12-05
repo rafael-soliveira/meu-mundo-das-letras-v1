@@ -2,7 +2,8 @@ import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSe
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { tocar, tocarSequencia } from "@/audio/AudioService";
 import { sfx } from "@/audio/sfx";
-import { acertou, errou, useAbertura } from "../feedback";
+import { liaDiz } from "@/mascote/falar";
+import { acertou, ATRASO_APOS_REPETIR_MS, ATRASO_REPETIR_MS, errou, esperar, useAbertura } from "../feedback";
 import type { Montar, Visao } from "../tipos";
 import { Botao, Figura, TextoGrande, type MotorProps } from "./comum";
 
@@ -90,10 +91,12 @@ export default function MontarMotor({ rodada, bundle, onFim }: MotorProps<Montar
       const erradasAgora = atuais.map((p, i) => (p.skill === esperado[i] ? -1 : i)).filter((i) => i >= 0);
       if (erradasAgora.length === 0) {
         setConcluido(true);
-        void acertou(bundle, { elogiar: true });
+        await acertou(bundle, { elogiar: false }); // festa visual e som de acerto
+        await esperar(ATRASO_REPETIR_MS); // pausa antes de a professora falar BO… LA… BOLA
         await tocarSequencia([...atuais.map((p) => p.audio), rodada.palavra.audio], (i) => setDestaque(i < atuais.length ? i : null));
         setDestaque(null);
-        await new Promise((r) => setTimeout(r, 300));
+        await esperar(ATRASO_APOS_REPETIR_MS);
+        await liaDiz(bundle, "acerto", "feliz"); // montar a palavra é uma conquista: sempre elogia
         onFim({ itens: rodada.skills.map((skill) => ({ skill, acertouPrimeira: erros.current === 0, chute: 0.05 })), erros: erros.current });
         return;
       }
@@ -120,7 +123,7 @@ export default function MontarMotor({ rodada, bundle, onFim }: MotorProps<Montar
   const naBandeja = rodada.pecas.filter((p) => !casas.includes(p.chave));
   return (
     <DndContext sensors={sensores} onDragEnd={aoSoltar}>
-      <div className="flex h-full flex-col items-center justify-center gap-5" data-motor="montar" data-ordem={rodada.ordem.join("|")}>
+      <div className="flex min-h-full flex-col items-center justify-center gap-5" data-motor="montar" data-ordem={rodada.ordem.join("|")}>
         <Botao aria-label={`Ouvir ${rodada.palavra.rotulo}`} onClick={() => void tocar(rodada.palavra.audio)} className="bg-white p-3">
           <Figura visao={rodada.palavra} className="h-28 w-28 sm:h-40 sm:w-40" />
         </Botao>

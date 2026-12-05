@@ -129,6 +129,30 @@ def cmd_icons(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_voicefix(_: argparse.Namespace) -> int:
+    """Converte os áudios `letra-nome-*` (TTS) em WAV 16 kHz mono: o formato que o serviço de voz recebe.
+    Servem de fixtures dos testes do reconhecimento (voz sintética: avaliação OTIMISTA)."""
+    import wave
+
+    import miniaudio
+
+    out = ROOT / "services/speech/tests/fixtures"
+    out.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for mp3 in sorted((ROOT / "assets/audio/tts").glob("letra-nome-*.mp3")):
+        d = miniaudio.decode_file(str(mp3), output_format=miniaudio.SampleFormat.SIGNED16, nchannels=1, sample_rate=16000)
+        letra = mp3.stem.removeprefix("letra-nome-")
+        pad = b"\x00\x00" * 2400  # 0,15 s de silêncio antes e depois, como numa gravação real
+        with wave.open(str(out / f"letra-{letra}.wav"), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            w.writeframes(pad + d.samples.tobytes() + pad)
+        n += 1
+    print(f"{n} fixtures de voz em {out}")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser(prog="tools", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -139,6 +163,7 @@ def main() -> int:
     sub.add_parser("bundle").set_defaults(fn=cmd_bundle)
     sub.add_parser("build").set_defaults(fn=cmd_build)
     sub.add_parser("icons").set_defaults(fn=cmd_icons)
+    sub.add_parser("voicefix").set_defaults(fn=cmd_voicefix)
     a = p.parse_args()
     return a.fn(a)
 

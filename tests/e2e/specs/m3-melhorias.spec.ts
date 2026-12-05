@@ -1,0 +1,248 @@
+import { expect, test, type Page } from "@playwright/test";
+import { abrirApp, cadastrar, irParaNivel, jogarNivel, lerLog, liberarMundos, limparLog, resolver, semear } from "./jogo.helpers";
+
+/** Joga as rodadas (acertando) até chegar à que tem `motor` (e `instrucao`, se pedida). Não resolve a alvo. */
+async function avancarAte(page: Page, alvo: { motor: string; instrucao?: string }) {
+  const sessao = page.getByTestId("sessao");
+  for (let g = 0; g < 30; g++) {
+    await expect(sessao).toBeVisible();
+    const motor = await sessao.getAttribute("data-motor-atual");
+    const instr = await sessao.getAttribute("data-instrucao");
+    if (motor === alvo.motor && (!alvo.instrucao || instr === alvo.instrucao)) {
+      await page.waitForTimeout(300);
+      return;
+    }
+    const idx = await sessao.getAttribute("data-rodada");
+    await resolver(page, motor!, false);
+    await expect
+      .poll(async () => ((await page.getByTestId("resultado").count()) ? "fim" : (await sessao.count()) ? await sessao.getAttribute("data-rodada", { timeout: 1000 }).catch(() => "transicao") : "transicao"), { timeout: 20_000 })
+      .not.toBe(idx);
+  }
+  throw new Error(`não achei a rodada ${JSON.stringify(alvo)}`);
+}
+
+const cor = (loc: ReturnType<Page["locator"]>) => loc.first().evaluate((e) => getComputedStyle(e).color);
+
+async function novoJogo(page: Page, semeados: string[] = []) {
+  await abrirApp(page);
+  await cadastrar(page);
+  if (semeados.length) await semear(page, semeados);
+}
+
+test.describe("layout: nada fica escondido nem quebrado", () => {
+  for (const tela of [{ w: 320, h: 568 }, { w: 360, h: 740 }, { w: 412, h: 915 }]) {
+    test(`'Toque para ouvir' (letras) em ${tela.w}x${tela.h}: figuras do topo inteiras e carregadas`, async ({ page }) => {
+      await page.setViewportSize({ width: tela.w, height: tela.h });
+      await novoJogo(page);
+      await irParaNivel(page, 1, "m1-g1-conhecer");
+      await expect(page.locator('[data-motor="apresentar"]')).toBeVisible();
+
+      const instrucao = (await page.getByTestId("instrucao").boundingBox())!;
+      const itens = page.locator('[data-testid^="item-"]');
+      expect(await itens.count()).toBe(5);
+
+      // o TOPO do primeiro cartão (onde ficam as 2 primeiras figuras) fica ABAIXO da instrução: não é coberto
+      const primeiro = (await itens.first().boundingBox())!;
+      expect(primeiro.y, "o 1º cartão não pode ficar atrás da barra da instrução").toBeGreaterThanOrEqual(instrucao.y + instrucao.height - 1);
+
+      // todas as figuras carregaram de verdade (não há ícone quebrado) e estão inteiras
+      const imgs = page.locator('[data-motor="apresentar"] img');
+      expect(await imgs.count()).toBe(5);
+      const estado = await imgs.evaluateAll((els) => els.map((e) => { const i = e as HTMLImageElement; return { ok: i.complete && i.naturalWidth === 256, w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height }; }));
+      for (const [i, s] of estado.entries()) {
+        expect(s.ok, `figura ${i} quebrada`).toBe(true);
+        expect(s.w, `figura ${i} comprimida`).toBeGreaterThan(40);
+      }
+
+      // e o botão "Continuar" é alcançável (rola se for preciso)
+      for (let i = 0; i < 5; i++) await itens.nth(i).click();
+      await page.getByTestId("continuar").scrollIntoViewIfNeeded();
+      await expect(page.getByTestId("continuar")).toBeEnabled();
+    });
+  }
+
+  test("se uma figura não carregar, aparece o texto (nunca um ícone quebrado)", async ({ page }) => {
+    await abrirApp(page);
+    await page.route("**/generated/images/abacaxi.webp", (r) => r.abort());
+    await cadastrar(page);
+    await irParaNivel(page, 1, "m1-g1-conhecer");
+    await expect(page.locator('[data-motor="apresentar"]')).toBeVisible();
+    const quebradas = await page.locator('[data-motor="apresentar"] img').evaluateAll((els) => els.filter((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth === 0).length);
+    expect(quebradas, "nenhum <img> quebrado visível").toBe(0);
+    await expect(page.locator('[data-testid="item-letra:a:ambas"] [role="img"]')).toContainText(/abacaxi/i);
+  });
+
+  for (const tela of [{ w: 320, h: 568 }, { w: 360, h: 740 }, { w: 412, h: 915 }]) {
+    test(`bolhas em movimento NÃO transbordam em ${tela.w}x${tela.h}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: tela.w, height: tela.h });
+      await novoJogo(page);
+      await irParaNivel(page, 1, "m1-g1-conhecer");
+      await avancarAte(page, { motor: "bolhas" });
+      await page.emulateMedia({ reducedMotion: "no-preference" }); // movimento LIGADO, como no celular
+
+      const campo = (await page.getByTestId("campo-bolhas").boundingBox())!;
+      const bolhas = page.locator('[data-testid^="bolha-"]');
+      expect(await bolhas.count()).toBeGreaterThanOrEqual(3);
+      for (let amostra = 0; amostra < 6; amostra++) {
+        const caixas = await bolhas.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; }));
+        for (const c of caixas) {
+          expect(c.l, `bolha passou da borda esquerda (${tela.w}px)`).toBeGreaterThanOrEqual(campo.x - 1);
+          expect(c.r, `bolha passou da borda direita (${tela.w}px)`).toBeLessThanOrEqual(campo.x + campo.width + 1);
+          expect(c.r, "bolha fora da tela").toBeLessThanOrEqual(tela.w);
+          expect(c.w, "bolha pequena demais para o dedo").toBeGreaterThanOrEqual(60);
+        }
+        await page.waitForTimeout(900); // as bolhas sobem: confere em vários momentos do movimento
+      }
+      const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+      expect(sw, "rolagem horizontal").toBeLessThanOrEqual(iw);
+    });
+  }
+});
+
+test.describe("cores de destaque e redação das atividades", () => {
+  test("'Com qual letra a palavra começa?': a palavra vem ESCRITA ao lado da figura, em outra cor", async ({ page }) => {
+    test.setTimeout(120_000);
+    await novoJogo(page, ["m1-g1-conhecer", "m1-g1-formas"]);
+    await irParaNivel(page, 1, "m1-g1-palavras");
+    await avancarAte(page, { motor: "escolher", instrucao: "letra-inicial" });
+
+    const legenda = page.getByTestId("legenda");
+    await expect(legenda).toBeVisible();
+    const palavra = (await legenda.innerText()).trim();
+    expect(palavra).toMatch(/^[A-ZÀ-Ú]{3,}$/); // a palavra escrita (ex.: CASA)
+    const figura = page.locator('[data-testid="prompt"] img');
+    await expect(figura).toHaveAttribute("alt", palavra); // a figura é exatamente a palavra escrita
+
+    // ao lado (mesma linha), não empilhada longe da figura
+    const f = (await figura.boundingBox())!, l = (await legenda.boundingBox())!;
+    expect(Math.abs(f.y + f.height / 2 - (l.y + l.height / 2))).toBeLessThan(f.height / 2);
+    expect(l.x).toBeGreaterThanOrEqual(f.x + f.width - 1);
+
+    // cor DIFERENTE da das letras-resposta
+    const corLegenda = await cor(legenda);
+    const corOpcao = await cor(page.locator('[data-testid^="opcao-"] span.font-extrabold'));
+    expect(corLegenda).not.toBe(corOpcao);
+  });
+
+  test("'Encontre a letra igual': a letra pedida aparece em destaque, em outra cor", async ({ page }) => {
+    await novoJogo(page);
+    await irParaNivel(page, 1, "m1-g1-conhecer");
+    await avancarAte(page, { motor: "cacar" });
+    const corAlvo = await cor(page.locator('[data-testid="alvo"] span.font-extrabold'));
+    const corCelula = await cor(page.locator('[data-testid^="celula-"] span.font-extrabold'));
+    expect(corAlvo).not.toBe(corCelula);
+    await expect(page.getByTestId("instrucao")).toHaveText("Encontre a letra igual.");
+  });
+
+  test("minúscula/maiúscula: nova redação, letra do prompt em outra cor, nos dois sentidos", async ({ page }) => {
+    test.setTimeout(120_000);
+    await novoJogo(page, ["m1-g1-conhecer"]);
+    await irParaNivel(page, 1, "m1-g1-formas");
+
+    await avancarAte(page, { motor: "escolher", instrucao: "letra-minuscula" });
+    await expect(page.getByTestId("instrucao")).toHaveText("Encontre a letra minúscula.");
+    const mostrada = (await page.locator('[data-testid="prompt"] span.font-extrabold').innerText()).trim();
+    expect(mostrada).toBe(mostrada.toUpperCase()); // vê a maiúscula...
+    expect(await cor(page.locator('[data-testid="prompt"] span.font-extrabold'))).not.toBe(await cor(page.locator('[data-testid^="opcao-"] span.font-extrabold')));
+    for (const t of await page.locator('[data-testid^="opcao-"]').allInnerTexts()) expect(t.trim()).toBe(t.trim().toLowerCase()); // ...e acha entre minúsculas
+
+    const sessao = page.getByTestId("sessao");
+    await resolver(page, "escolher", false);
+    await expect.poll(async () => await sessao.getAttribute("data-rodada")).not.toBe("0");
+    await avancarAte(page, { motor: "escolher", instrucao: "letra-maiuscula" });
+    await expect(page.getByTestId("instrucao")).toHaveText("Encontre a letra maiúscula.");
+    for (const t of await page.locator('[data-testid^="opcao-"]').allInnerTexts()) expect(t.trim()).toBe(t.trim().toUpperCase());
+  });
+
+  test("a instrução FALADA também diz 'minúscula' (áudio novo, não o antigo)", async ({ page }) => {
+    await novoJogo(page, ["m1-g1-conhecer"]);
+    await irParaNivel(page, 1, "m1-g1-formas");
+    await avancarAte(page, { motor: "escolher", instrucao: "letra-minuscula" });
+    expect(await lerLog(page)).toContain("instr-letra-minuscula");
+    const tamanho = await page.evaluate(async () => (await (await fetch("/generated/audio/instr-letra-minuscula.mp3")).arrayBuffer()).byteLength);
+    const antigo = await page.evaluate(async () => (await (await fetch("/generated/audio/instr-letra-maiuscula.mp3")).arrayBuffer()).byteLength);
+    expect(tamanho).toBeGreaterThan(2000);
+    expect(antigo).toBeGreaterThan(2000);
+  });
+});
+
+test.describe("lição preliminar do encontro vocálico", () => {
+  test("a lição vem ANTES das práticas e as práticas só abrem depois dela", async ({ page }) => {
+    await abrirApp(page);
+    await cadastrar(page);
+    const todos = await liberarMundos(page, ["m2-enc-intro", "m2-enc-1", "m2-enc-2", "m2-enc-3"]);
+    const ids = todos[2];
+    expect(ids.indexOf("m2-enc-intro")).toBeGreaterThan(-1);
+    expect(ids.indexOf("m2-enc-intro")).toBeLessThan(ids.indexOf("m2-enc-1"));
+
+    await page.goto("/mundo/2");
+    await expect(page.getByTestId("nivel-m2-enc-intro")).toHaveAttribute("data-estado", "livre");
+    await expect(page.getByTestId("nivel-m2-enc-1")).toHaveAttribute("data-estado", "travado"); // só depois da lição
+  });
+
+  test("ensina: toca as duas vogais, junta, ouve o som novo e vê a palavra com o encontro destacado", async ({ page }) => {
+    test.setTimeout(150_000);
+    await abrirApp(page);
+    await cadastrar(page);
+    await liberarMundos(page, ["m2-enc-intro"]);
+    await irParaNivel(page, 2, "m2-enc-intro");
+
+    const lição = page.locator('[data-motor="explicar"]');
+    await expect(lição).toBeVisible();
+    await expect(page.getByTestId("instrucao")).toContainText("duas vogais ficam juntas");
+    // a explicação e o pedido para tocar são FALADOS
+    await expect.poll(async () => (await lerLog(page)).slice(0, 2)).toEqual(["instr-encontro-explica", "instr-encontro-junte"]);
+
+    const juntar = page.getByTestId("juntar");
+    await expect(juntar).toBeDisabled(); // não dá para juntar sem ter ouvido as duas
+    await page.getByTestId("vogal-a").click();
+    await expect(juntar).toBeDisabled();
+    await page.getByTestId("vogal-b").click();
+    await expect(juntar).toBeEnabled();
+
+    await limparLog(page);
+    await juntar.click();
+    await expect(page.getByTestId("juntas")).toContainText("AI");
+    await expect(page.getByTestId("vogais")).toHaveCount(0); // as duas viraram uma só
+
+    // o encontro aparece destacado dentro da palavra de exemplo (PAPAI)
+    const palavra = page.getByTestId("palavra-destacada");
+    await expect(palavra).toHaveText("PAPAI");
+    const destacadas = await palavra.locator("span").evaluateAll((els) => els.filter((e) => e.className.includes("underline")).map((e) => e.textContent).join(""));
+    expect(destacadas).toBe("AI");
+    expect(await cor(palavra.locator("span").nth(3))).not.toBe(await cor(palavra.locator("span").nth(0))); // AI em outra cor que PAP
+
+    // o som novo e depois a palavra são falados, nesta ordem
+    await expect.poll(async () => await lerLog(page)).toEqual(["enc-ai", "pal-papai"]);
+
+    await page.getByTestId("continuar").click();
+    await expect(lição).toHaveAttribute("data-passo", /.*/);
+  });
+
+  test("a lição NÃO vale estrela: o nível termina com as estrelas só das perguntas de conferência", async ({ page }) => {
+    test.setTimeout(150_000);
+    await abrirApp(page);
+    await cadastrar(page);
+    await liberarMundos(page, ["m2-enc-intro"]);
+    await irParaNivel(page, 2, "m2-enc-intro");
+    const { motores } = await jogarNivel(page);
+    const primeiraPergunta = motores.indexOf("escolher");
+    expect(primeiraPergunta).toBeGreaterThan(0); // começa ENSINANDO...
+    expect(motores.slice(0, primeiraPergunta).every((m) => m === "explicar")).toBe(true);
+    expect(motores.slice(primeiraPergunta).every((m) => m === "escolher")).toBe(true); // ...e só depois confere
+    await expect(page.getByTestId("resultado")).toHaveAttribute("data-estrelas", "3");
+    const total = await page.getByText(/de primeira/).innerText();
+    expect(total).toMatch(/^3 de 3 de primeira/); // 3 perguntas pontuadas; as lições não entram na conta
+  });
+});
+
+test.describe("sem autorização, nada de microfone", () => {
+  test("por padrão nenhuma atividade de falar aparece (os responsáveis precisam ligar)", async ({ page }) => {
+    await novoJogo(page);
+    await irParaNivel(page, 1, "m1-g1-conhecer");
+    const { motores } = await jogarNivel(page);
+    expect(motores).not.toContain("falar");
+    expect(await page.evaluate(() => localStorage.getItem("mdl-voz"))).not.toBe("1");
+  });
+});
