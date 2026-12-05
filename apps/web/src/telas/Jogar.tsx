@@ -6,6 +6,7 @@ import { sfx } from "@/audio/sfx";
 import { useApp } from "@/db/store";
 import { confeteGrande } from "@/jogo/celebracao";
 import { useJogo } from "@/jogo/contexto";
+import { todasLiberadas } from "@/jogo/liberacao";
 import { liberaProximo, calcularEstrelas, type Estrelas } from "@/jogo/progresso";
 import { criarRng } from "@/jogo/rng";
 import { acharNivel } from "@/jogo/mundos";
@@ -42,7 +43,7 @@ export default function Jogar() {
   // Nível ou mundo ainda travado: volta para a trilha (não dá para pular direto pela URL)
   const { mundo, indice } = achado;
   const liberadoMundo = mundoLiberado(mundo.id, mundos, niveis);
-  const liberadoNivel = indice === 0 || liberaProximo(niveis[mundo.niveis[indice - 1].id]);
+  const liberadoNivel = indice === 0 || todasLiberadas() || liberaProximo(niveis[mundo.niveis[indice - 1].id]);
   if (!mundo.disponivel || !liberadoMundo || !liberadoNivel) return <Navigate to={`/mundo/${mundo.id}`} replace />;
 
   if (letrasVoz === undefined) {
@@ -91,7 +92,7 @@ function Sessao({ nivelId, letrasVoz }: { nivelId: string; letrasVoz: string[] }
     const estrelas = calcularEstrelas(acertos, total);
     const { scrishGanhos } = await registrarConclusao({ nivelId, estrelas, acertosPrimeira: acertos });
     const p = useApp.getState().niveis[nivelId];
-    setFim({ estrelas, ganhos: scrishGanhos, acertos, total, libera: liberaProximo(p) });
+    setFim({ estrelas, ganhos: scrishGanhos, acertos, total, libera: todasLiberadas() || liberaProximo(p) });
     sfx.fanfarra();
     confeteGrande();
     useLia.getState().definir("feliz");

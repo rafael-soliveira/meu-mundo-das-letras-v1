@@ -5,6 +5,16 @@ import { calcularEstrelas, estadoDosNiveis, liberaProximo, nivelDominado, scrish
 
 const prog = (o: Partial<ProgressoNivel> = {}): ProgressoNivel => ({ id: "x", concluido: true, melhorEstrelas: 2, tentativas: 1, ultimaVez: 0, ...o });
 
+describe("liberar todas as fases (responsáveis)", () => {
+  it("com tudo liberado, nenhuma fase fica travada, mesmo sem progresso", () => {
+    const niveis = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    expect(estadoDosNiveis(niveis, {}, true, true).map((s) => s.liberado)).toEqual([true, true, true]);
+    expect(estadoDosNiveis(niveis, {}, true, false).map((s) => s.liberado)).toEqual([true, false, false]);
+    // mundo ainda fechado continua fechado (quem libera mundos é a tela)
+    expect(estadoDosNiveis(niveis, {}, false, true).map((s) => s.liberado)).toEqual([false, false, false]);
+  });
+});
+
 describe("estrelas", () => {
   it("90%+ => 3, 70%+ => 2, senão 1 (concluir sempre dá ao menos 1)", () => {
     expect(calcularEstrelas(10, 10)).toBe(3);

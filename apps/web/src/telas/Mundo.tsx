@@ -1,6 +1,7 @@
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useApp } from "@/db/store";
 import { useJogo } from "@/jogo/contexto";
+import { todasLiberadas } from "@/jogo/liberacao";
 import { estadoDosNiveis } from "@/jogo/progresso";
 import { Lia } from "@/mascote/Lia";
 import { mundoLiberado } from "./util";
@@ -14,7 +15,7 @@ export default function Mundo() {
   const mundo = mundos.find((m) => m.id === Number(id));
   if (!mundo || !mundo.disponivel || !mundoLiberado(mundo.id, mundos, niveis)) return <Navigate to="/mapa" replace />;
 
-  const estados = estadoDosNiveis(mundo.niveis, niveis, true);
+  const estados = estadoDosNiveis(mundo.niveis, niveis, true, todasLiberadas());
   return (
     <main className={`flex min-h-dvh flex-col gap-4 bg-gradient-to-b p-4 pb-40 ${mundo.cor}`}>
       <header className="flex items-center gap-3 text-white">

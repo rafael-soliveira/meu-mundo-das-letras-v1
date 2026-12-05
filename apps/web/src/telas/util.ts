@@ -1,10 +1,12 @@
 import type { ProgressoNivel } from "@/db/db";
+import { todasLiberadas } from "@/jogo/liberacao";
 import { liberaProximo } from "@/jogo/progresso";
 import type { MundoDef } from "@/jogo/tipos";
 
 /** O mundo 1 está sempre liberado; os seguintes liberam ao concluir o desafio do anterior. */
 export function mundoLiberado(id: number, mundos: MundoDef[], progresso: Record<string, ProgressoNivel>): boolean {
-  if (id === 1) return true;
+  if (id === 1 || todasLiberadas()) return true;
+  // (os mundos 'em breve' continuam fechados: quem confere isso é `m.disponivel`)
   const anterior = mundos.find((m) => m.id === id - 1);
   if (!anterior || !anterior.disponivel || anterior.niveis.length === 0) return false;
   const desafio = anterior.niveis[anterior.niveis.length - 1];

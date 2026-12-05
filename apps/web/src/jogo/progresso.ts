@@ -32,10 +32,11 @@ export function estadoDosNiveis(
   niveis: NivelResumo[],
   progresso: Record<string, ProgressoNivel>,
   mundoLiberado: boolean,
+  tudoLiberado = false,
 ): { id: string; liberado: boolean; estrelas: number; concluido: boolean }[] {
   return niveis.map((n, i) => {
     const p = progresso[n.id];
-    const liberado = mundoLiberado && (i === 0 || liberaProximo(progresso[niveis[i - 1].id]));
+    const liberado = mundoLiberado && (i === 0 || tudoLiberado || liberaProximo(progresso[niveis[i - 1].id]));
     return { id: n.id, liberado, estrelas: p?.melhorEstrelas ?? 0, concluido: !!p?.concluido };
   });
 }

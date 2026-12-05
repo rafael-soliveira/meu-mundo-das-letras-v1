@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { estaMudo, setMudo } from "@/audio/AudioService";
 import { useApp } from "@/db/store";
 import { pedirPermissaoMicrofone } from "@/voz/gravar";
+import { definirTodasLiberadas, todasLiberadas } from "@/jogo/liberacao";
 import { definirVozPermitida, vozPermitida } from "@/voz/config";
 import { consultarVoz } from "@/voz/servico";
 
@@ -35,6 +36,28 @@ function Portao({ onAbrir }: { onAbrir: () => void }) {
 }
 
 /** Autorização do microfone: desligada por padrão; só o responsável liga (e o navegador pede a permissão). */
+function SecaoLiberar() {
+  const [ligada, setLigada] = useState(todasLiberadas());
+  return (
+    <section className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow" data-testid="secao-liberar">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">Liberar todas as fases</h2>
+        <button
+          type="button" data-testid="alternar-liberar" aria-pressed={ligada}
+          onClick={() => { definirTodasLiberadas(!ligada); setLigada(!ligada); }}
+          className={`rounded-full px-5 py-2 font-bold ${ligada ? "bg-emerald-500 text-white" : "bg-slate-300"}`}
+        >
+          {ligada ? "🔓 Liberadas" : "🔒 Normal"}
+        </button>
+      </div>
+      <p className="text-sm opacity-80">
+        Abre todos os mundos e fases de uma vez, para conferir o conteúdo. Nada do progresso é apagado. Desligue para a criança
+        voltar a avançar jogando.
+      </p>
+    </section>
+  );
+}
+
 function SecaoVoz() {
   const [ligada, setLigada] = useState(vozPermitida());
   const [voz, setVoz] = useState<{ disponivel: boolean; letras: string[] } | null>(null);
@@ -132,6 +155,8 @@ export default function Responsaveis() {
               <button type="button" data-testid="salvar-nome" disabled={!nome.trim()} onClick={() => void salvarNome(nome)} className="rounded-xl bg-violet-600 px-4 py-2 font-bold text-white disabled:opacity-40">Salvar</button>
             </div>
           </section>
+
+          <SecaoLiberar />
 
           <SecaoVoz />
 
