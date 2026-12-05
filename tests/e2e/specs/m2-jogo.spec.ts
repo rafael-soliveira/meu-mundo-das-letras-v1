@@ -71,7 +71,9 @@ test.describe("jogar um nível", () => {
 
     const { motores } = await jogarNivel(page);
     expect(motores).toContain("apresentar");
-    expect(motores.filter((m) => m === "escolher").length).toBeGreaterThanOrEqual(4);
+    // fase curta e variada: poucas perguntas de escolha, misturadas com bolhas e caça
+    expect(motores.filter((m) => m === "escolher").length).toBeGreaterThanOrEqual(2);
+    expect(motores).toEqual(expect.arrayContaining(["bolhas", "cacar"]));
 
     await expect(page.getByTestId("resultado")).toHaveAttribute("data-estrelas", "3");
     const ganhos = Number((await page.getByTestId("scrish-ganhos").innerText()).match(/\d+/)![0]);

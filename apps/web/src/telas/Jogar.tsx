@@ -131,7 +131,7 @@ function Sessao({ nivelId, letrasVoz }: { nivelId: string; letrasVoz: string[] }
   const totalVisivel = entradas.length;
   return (
     <div className="flex h-dvh flex-col" data-testid="sessao" data-nivel={nivelId} data-rodada={i} data-reforco={e.reforco} data-motor-atual={e.rodada.motor} data-instrucao={e.rodada.instrucao}>
-      <header className="flex items-center gap-3 p-3">
+      <header className="flex items-center gap-3 p-3 [@media(max-height:600px)]:py-1.5">
         <button type="button" aria-label="Sair para o mapa" onClick={() => nav(`/mundo/${mundo.id}`)} className="h-14 w-14 rounded-full bg-white text-2xl shadow">✕</button>
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-white/70" role="progressbar" aria-valuemin={0} aria-valuemax={totalVisivel} aria-valuenow={i}>
           <motion.div className="h-full bg-gradient-to-r from-pink-400 to-violet-500" animate={{ width: `${(i / totalVisivel) * 100}%` }} />
@@ -139,18 +139,21 @@ function Sessao({ nivelId, letrasVoz }: { nivelId: string; letrasVoz: string[] }
         <span className="rounded-full bg-amber-300 px-4 py-2 text-lg font-extrabold shadow" aria-label={`${scrish} Scrish`}>⭐ {scrish}</span>
       </header>
 
-      <div className="flex items-center justify-center gap-2 px-4">
+      <div className="flex items-center justify-center gap-2 px-4 pb-1">
         <button type="button" data-testid="repetir-instrucao" aria-label="Repetir a instrução" onClick={() => void tocar(`instr-${e.rodada.instrucao}`)} className="h-12 w-12 shrink-0 rounded-full bg-violet-500 text-xl text-white shadow">🔊</button>
         <p data-testid="instrucao" className="text-xl font-extrabold text-violet-800">{instrucao?.texto}</p>
       </div>
 
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-44">
+      {/* pt-3: folga em cima, senão o contorno/sombra do 1º elemento é cortado pela borda da área rolável */}
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 pt-3">
         <Motor key={`${tentativa}-${i}`} {...props} />
       </main>
 
-      <div className="pointer-events-none fixed bottom-2 left-2 z-40">
-        <Lia tamanho={96} />
-      </div>
+      {/* A Lia ocupa uma faixa PRÓPRIA no rodapé (antes flutuava por cima e escondia letras da última linha) */}
+      <footer className="pointer-events-none flex h-24 shrink-0 items-end px-3 pb-1 [@media(max-height:600px)]:h-14">
+        {/* telas baixas (celulares pequenos): a faixa encolhe e a Lia fica menor, para a atividade caber sem rolar */}
+        <div className="origin-bottom-left [@media(max-height:600px)]:scale-[.62]"><Lia tamanho={80} /></div>
+      </footer>
     </div>
   );
 }

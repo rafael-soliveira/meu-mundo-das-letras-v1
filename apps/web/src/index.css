@@ -43,7 +43,7 @@ body {
   margin: 0;
   background: var(--cor-fundo);
   color: var(--cor-texto);
-  font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  font-family: "Andika", "Trebuchet MS", system-ui, sans-serif;
   /* App infantil: sem seleção de texto acidental nem zoom por duplo toque. */
   -webkit-user-select: none;
   user-select: none;

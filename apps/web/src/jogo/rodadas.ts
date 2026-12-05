@@ -10,6 +10,19 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").to
 
 /* ---------------------------- escolha de distratores ---------------------------- */
 
+/** Letras que, em muitas fontes, têm o MESMO desenho: "I" (i maiúsculo) e "l" (L minúsculo).
+ *  Nunca podem aparecer juntas como alvo e distrator: a criança não teria como distinguir. */
+const GLIFOS_IGUAIS = ["Il"];
+export function glifosIguais(a: string, b: string): boolean {
+  if (a === b) return true;
+  return a.length === 1 && b.length === 1 && GLIFOS_IGUAIS.some((g) => g.includes(a) && g.includes(b));
+}
+
+/** Ids de letras cujo desenho (na `caixa` dada) NÃO é igual ao `glifo` proibido. */
+export function letrasSemGlifoIgual(c: Indexed, ids: readonly string[], caixa: "maiuscula" | "minuscula", glifo: string): string[] {
+  return ids.filter((id) => !glifosIguais(c.letraPorId.get(id)![caixa], glifo));
+}
+
 /** n ids distintos de `pool` (sem o alvo), dando preferência aos de `preferir`. */
 export function distratores(pool: readonly string[], alvo: string, n: number, rng: Rng, preferir: readonly string[] = []): string[] {
   const pref = embaralhar(preferir.filter((x) => x !== alvo && pool.includes(x)), rng);
@@ -88,7 +101,8 @@ export function rMemoria(pares: Memoria["pares"], instrucao = "ache-par"): Memor
   return { motor: "memoria", instrucao, pares };
 }
 
-/** Caça às letras: 12 casas, 3-4 delas são a letra pedida (nas caixas indicadas). */
+/** Caça às letras: 12 casas, 3-4 delas são a letra pedida (nas caixas indicadas). Nenhuma casa
+ *  errada tem o MESMO desenho de uma casa certa (ex.: alvo "l" nunca aparece junto de "I"). */
 export function rCacar(c: Indexed, rng: Rng, letraId: string, caixa: Caixa, outras: string[]): Cacar {
   const l = c.letraPorId.get(letraId)!;
   const nAlvos = 3 + (rng() < 0.5 ? 1 : 0);
@@ -96,11 +110,14 @@ export function rCacar(c: Indexed, rng: Rng, letraId: string, caixa: Caixa, outr
     const cx = caixa === "ambas" ? (i % 2 === 0 ? "maiuscula" : "minuscula") : caixa;
     return cx === "maiuscula" ? l.maiuscula : l.minuscula;
   });
-  const distrs = Array.from({ length: 12 - nAlvos }, (_, i) => {
-    const o = c.letraPorId.get(outras[i % outras.length])!;
+  const distrs: string[] = [];
+  for (let t = 0; distrs.length < 12 - nAlvos && t < 200; t++) {
+    const o = c.letraPorId.get(outras[t % outras.length])!;
     const cx = caixa === "ambas" ? (rng() < 0.5 ? "maiuscula" : "minuscula") : caixa;
-    return cx === "maiuscula" ? o.maiuscula : o.minuscula;
-  });
+    const texto = cx === "maiuscula" ? o.maiuscula : o.minuscula;
+    if (alvos.some((a) => glifosIguais(a, texto))) continue; // desenho igual ao de um alvo: pula
+    distrs.push(texto);
+  }
   const celulas = embaralhar(
     [...alvos.map((t) => ({ texto: t, ehAlvo: true })), ...distrs.map((t) => ({ texto: t, ehAlvo: false }))],
     rng,
@@ -110,6 +127,24 @@ export function rCacar(c: Indexed, rng: Rng, letraId: string, caixa: Caixa, outr
     alvo: { chave: `letra:${letraId}`, skill: `letra:${letraId}`, texto: l.maiuscula + l.minuscula, audio: l.audioNome, rotulo: l.nome },
     celulas,
   };
+}
+
+/** "Qual letra está faltando?" na ordem do alfabeto: "B _ D" => C. Ensina a ordem das letras.
+ *  `preferidas`: letras já estudadas no nível (a faltante sai delas, se der). */
+export function rLetraFalta(c: Indexed, rng: Rng, preferidas: readonly string[]): Escolher {
+  const alfabeto = c.bundle.letras.map((x) => x.id);
+  const comVizinhas = (id: string) => alfabeto.indexOf(id) > 0 && alfabeto.indexOf(id) < alfabeto.length - 1;
+  const candidatas = preferidas.filter(comVizinhas);
+  const id = amostrar(candidatas.length ? candidatas : alfabeto.filter(comVizinhas), 1, rng)[0];
+  const i = alfabeto.indexOf(id);
+  const antes = c.letraPorId.get(alfabeto[i - 1])!, depois = c.letraPorId.get(alfabeto[i + 1])!;
+  const sequencia = `${antes.maiuscula} _ ${depois.maiuscula}`;
+  const erradas = distratores(alfabeto, id, 2, rng).filter((x) => x !== alfabeto[i - 1] && x !== alfabeto[i + 1]);
+  const mais = distratores(alfabeto.filter((x) => ![alfabeto[i - 1], alfabeto[i + 1], id, ...erradas].includes(x)), id, 2 - erradas.length, rng);
+  return rEscolherVendo(
+    rng, { texto: sequencia, rotulo: `${antes.maiuscula}, uma letra que falta, ${depois.maiuscula}` },
+    visaoLetra(c, id, "maiuscula"), [...erradas, ...mais].map((x) => visaoLetra(c, x, "maiuscula")), "texto", "letra-falta",
+  );
 }
 
 /** Montar a palavra com as sílabas. `extras` adiciona sílabas que NÃO fazem parte (mais difícil). */

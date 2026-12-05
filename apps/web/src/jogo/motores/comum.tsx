@@ -49,8 +49,8 @@ export function Botao({
 export const ouvir = (id: string) => void tocar(id);
 
 /** Texto de uma visão (letra/sílaba/palavra) em tamanho de criança, com fonte clara. */
-export function TextoGrande({ texto, tamanho = "text-6xl", cor = "" }: { texto: string; tamanho?: string; cor?: string }) {
-  return <span className={`${tamanho} ${cor} font-extrabold leading-none tracking-wide`}>{texto}</span>;
+export function TextoGrande({ texto, tamanho = "text-6xl", cor = "", estilo }: { texto: string; tamanho?: string; cor?: string; estilo?: React.CSSProperties }) {
+  return <span style={estilo} className={`${tamanho} ${cor} font-extrabold leading-none tracking-wide`}>{texto}</span>;
 }
 
 /** Cor de destaque (rosa) usada para o que a criança deve OBSERVAR: letra-alvo, palavra-legenda. */

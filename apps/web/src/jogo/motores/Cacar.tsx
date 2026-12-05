@@ -6,7 +6,12 @@ import { acertou, errou, useAbertura } from "../feedback";
 import type { Cacar } from "../tipos";
 import { Botao, COR_DESTAQUE, TextoGrande, type MotorProps } from "./comum";
 
-const tamanhoDoTexto = (t: string) => (t.length <= 1 ? "text-6xl" : t.length === 2 ? "text-5xl" : "text-4xl");
+/** Tamanho da letra proporcional à ALTURA da tela (cabe em celular baixo) e ao tamanho do texto
+ *  (sílabas de 2-3 letras ficam menores para caber na casa). */
+const tamanhoDaCasa = (texto: string): React.CSSProperties => {
+  const fator = texto.length <= 1 ? 1 : texto.length === 2 ? 0.8 : 0.65;
+  return { fontSize: `clamp(${(1.75 * fator).toFixed(2)}rem, ${(7.5 * fator).toFixed(2)}dvh, ${(3.5 * fator).toFixed(2)}rem)` };
+};
 
 /** Caça às letras (ou sílabas): toque em todas as iguais à pedida. A pedida aparece em destaque,
  *  em outra cor, para a criança comparar com a grade. */
@@ -39,13 +44,18 @@ export default function CacarMotor({ rodada, bundle, onFim }: MotorProps<Cacar>)
   }
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center gap-4" data-motor="cacar" data-total={total}>
-      <Botao aria-label="Ouvir o que procurar" data-testid="alvo" onClick={() => void tocar(rodada.alvo.audio)} className="flex items-center gap-3 bg-fuchsia-50 px-6 py-3 ring-4 ring-fuchsia-300">
-        <span className="text-4xl">🔊</span>
-        <TextoGrande texto={rodada.alvo.texto ?? ""} tamanho="text-6xl" cor={COR_DESTAQUE} />
-        <span className="ml-2 rounded-full bg-white px-3 py-1 text-lg text-fuchsia-700">{achadas.length}/{total}</span>
+    <div className="flex min-h-full flex-col items-center justify-center gap-3" data-motor="cacar" data-total={total}>
+      <Botao
+        aria-label="Ouvir o que procurar"
+        data-testid="alvo"
+        onClick={() => void tocar(rodada.alvo.audio)}
+        className="flex shrink-0 items-center gap-3 bg-fuchsia-50 px-5 py-2 ring-4 ring-fuchsia-300"
+      >
+        <span className="text-3xl">🔊</span>
+        <TextoGrande texto={rodada.alvo.texto ?? ""} tamanho="" cor={COR_DESTAQUE} estilo={{ fontSize: "clamp(2.75rem, 9dvh, 4.5rem)" }} />
+        <span className="ml-1 rounded-full bg-white px-3 py-1 text-lg text-fuchsia-700">{achadas.length}/{total}</span>
       </Botao>
-      <ul className="grid w-full max-w-3xl grid-cols-3 gap-3 sm:grid-cols-4">
+      <ul className="grid w-full max-w-3xl grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
         {rodada.celulas.map((c) => {
           const achada = achadas.includes(c.chave);
           return (
@@ -56,9 +66,10 @@ export default function CacarMotor({ rodada, bundle, onFim }: MotorProps<Cacar>)
                 disabled={achada}
                 aria-label={c.texto}
                 onClick={() => void tocarCelula(c.chave, c.ehAlvo)}
-                className={`flex aspect-[4/3] w-full items-center justify-center ${achada ? "bg-emerald-200 text-emerald-700" : "bg-white"} ${tremendo === c.chave ? "tremer" : ""}`}
+                style={{ height: "clamp(3.75rem, 10.5dvh, 6.5rem)" }}
+                className={`flex w-full items-center justify-center ${achada ? "bg-emerald-200 text-emerald-700" : "bg-white"} ${tremendo === c.chave ? "tremer" : ""}`}
               >
-                {achada ? <span className="text-5xl">⭐</span> : <TextoGrande texto={c.texto} tamanho={tamanhoDoTexto(c.texto)} />}
+                {achada ? <span className="text-4xl">⭐</span> : <TextoGrande texto={c.texto} tamanho="" estilo={tamanhoDaCasa(c.texto)} />}
               </Botao>
             </li>
           );

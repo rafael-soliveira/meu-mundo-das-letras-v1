@@ -34,7 +34,7 @@ export default defineConfig({
       },
       workbox: {
         // O app inteiro (código, imagens e áudios) é pré-armazenado para funcionar offline.
-        globPatterns: ["**/*.{js,css,html,svg,png,webp,mp3,json,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,mp3,json,webmanifest,woff2}"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         clientsClaim: true, // a primeira visita já fica sob controle do service worker (offline sem recarregar)
         skipWaiting: false, // atualizações esperam o app permitir

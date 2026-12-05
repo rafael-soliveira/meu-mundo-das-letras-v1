@@ -67,7 +67,7 @@ export default function EscolherMotor({ rodada, bundle, onFim }: MotorProps<Esco
           </>
         ) : rodada.prompt.texto ? (
           <Botao aria-label={`Ouvir ${rodada.prompt.rotulo}`} onClick={ouvirPrompt} className="bg-fuchsia-50 px-8 py-4 ring-4 ring-fuchsia-200">
-            <TextoGrande texto={rodada.prompt.texto} tamanho="text-7xl" cor={COR_DESTAQUE} />
+            <TextoGrande texto={rodada.prompt.texto} tamanho={rodada.prompt.texto.length <= 2 ? "text-7xl" : rodada.prompt.texto.length <= 6 ? "text-6xl" : "text-4xl"} cor={COR_DESTAQUE} />
           </Botao>
         ) : (
           <Botao data-testid="ouvir-de-novo" aria-label="Ouvir de novo" onClick={ouvirPrompt} className="bg-violet-500 px-8 py-5 text-5xl text-white">

@@ -4,6 +4,7 @@ import { indexar } from "@/content/loader";
 import type { Bundle } from "@/content/types";
 import { criarRng } from "./rng";
 import { acharNivel, indiceSilabaComEncontro, intercalar, montarMundos } from "./mundos";
+import { rCacar, rLetraFalta } from "./rodadas";
 import type { Rodada, Visao } from "./tipos";
 
 // Conteúdo REAL gerado por `tools build` (o mesmo que o app serve).
@@ -11,6 +12,7 @@ const bundle: Bundle = JSON.parse(readFileSync(`${import.meta.dirname}/../../pub
 const c = indexar(bundle);
 const mundos = montarMundos(c);
 const jogaveis = mundos.filter((m) => m.disponivel);
+const alfabeto = () => bundle.letras.map((l) => l.id);
 
 const todasVisoes = (r: Rodada): Visao[] => {
   switch (r.motor) {
@@ -314,6 +316,66 @@ describe("mundos", () => {
         rodadas.forEach((r, i) => validarRodada(r, `${n.id}[${i}]`));
       }
     });
+  });
+
+  it("caça às letras: nenhuma casa errada tem o MESMO desenho de uma casa certa (I x l)", () => {
+    // desenho idêntico em muitas fontes: o "I" maiúsculo e o "l" minúsculo
+    const igual = (a: string, b: string) => a === b || ("Il".includes(a) && "Il".includes(b) && a.length === 1 && b.length === 1);
+    let cacasVistas = 0;
+    for (const id of ["i", "l"]) {
+      for (const caixa of ["maiuscula", "minuscula", "ambas"] as const) {
+        for (let seed = 1; seed <= 40; seed++) {
+          const r = rCacar(c, criarRng(seed * 101), id, caixa, alfabeto());
+          cacasVistas++;
+          expect(r.celulas).toHaveLength(12);
+          const alvos = r.celulas.filter((x) => x.ehAlvo).map((x) => x.texto);
+          for (const errada of r.celulas.filter((x) => !x.ehAlvo)) {
+            for (const a of alvos) expect(igual(errada.texto, a), `${id}/${caixa}/${seed}: "${errada.texto}" parece "${a}"`).toBe(false);
+          }
+        }
+      }
+    }
+    expect(cacasVistas).toBe(240);
+  });
+
+  it("letra faltando: a sequência é a do alfabeto e a resposta certa é a letra do meio", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const r = rLetraFalta(c, criarRng(seed), ["b", "c", "d", "e"]);
+      expect(r.instrucao).toBe("letra-falta");
+      const [antes, , depois] = r.prompt.texto!.split(" ");
+      const alfa = bundle.letras.map((l) => l.maiuscula);
+      const certa = r.opcoes.find((o) => o.chave === r.correta)!;
+      expect(alfa.indexOf(certa.texto!) - 1).toBe(alfa.indexOf(antes));
+      expect(alfa.indexOf(certa.texto!) + 1).toBe(alfa.indexOf(depois));
+      expect(r.opcoes.map((o) => o.texto)).not.toContain(antes);
+      expect(r.opcoes.map((o) => o.texto)).not.toContain(depois);
+    }
+  });
+
+  it("fases curtas e variadas: no máximo 2 rodadas com a MESMA atividade e instrução", () => {
+    for (const m of jogaveis) {
+      for (const n of m.niveis) {
+        for (let seed = 1; seed <= 8; seed++) {
+          const rodadas = n.gerar(criarRng(seed * 977), { voz: ["a", "b", "c", "d", "e", "h", "i", "j", "k", "l", "m", "q", "s", "t", "u", "v", "y"] });
+          expect(rodadas.length, `${n.id} seed ${seed}`).toBeLessThanOrEqual(n.desafio ? 11 : 8);
+          const cont = new Map<string, number>();
+          for (const r of rodadas) {
+            if (r.motor === "apresentar" || r.motor === "explicar") continue; // lições que ensinam
+            const chave = `${r.motor}:${"instrucao" in r ? r.instrucao : ""}`;
+            cont.set(chave, (cont.get(chave) ?? 0) + 1);
+          }
+          for (const [chave, n2] of cont) expect(n2, `${n.id} seed ${seed}: "${chave}" repetida ${n2}x`).toBeLessThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it("variedade entre fases do mesmo mundo: as 5 fases 'Conhecer' do Mundo 1 não têm todas a mesma receita", () => {
+    const receitas = new Set(
+      mundos[0].niveis.filter((n) => n.id.endsWith("conhecer")).map((n) =>
+        n.gerar(criarRng(11)).map((r) => (r.motor === "escolher" ? r.instrucao : r.motor)).sort().join(",")),
+    );
+    expect(receitas.size).toBeGreaterThanOrEqual(3);
   });
 
   it("acharNivel localiza níveis", () => {

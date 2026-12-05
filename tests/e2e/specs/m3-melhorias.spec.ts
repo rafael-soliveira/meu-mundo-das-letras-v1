@@ -230,7 +230,11 @@ test.describe("lição preliminar do encontro vocálico", () => {
     const primeiraPergunta = motores.indexOf("escolher");
     expect(primeiraPergunta).toBeGreaterThan(0); // começa ENSINANDO...
     expect(motores.slice(0, primeiraPergunta).every((m) => m === "explicar")).toBe(true);
-    expect(motores.slice(primeiraPergunta).every((m) => m === "escolher")).toBe(true); // ...e só depois confere
+    // ...e só depois confere: 2 perguntas de escolha + 1 rodada de bolhas (nada de explicar de novo)
+    const conferencia = motores.slice(primeiraPergunta);
+    expect(conferencia.every((m) => m === "escolher" || m === "bolhas")).toBe(true);
+    expect(conferencia.filter((m) => m === "escolher")).toHaveLength(2);
+    expect(conferencia.filter((m) => m === "bolhas")).toHaveLength(1);
     await expect(page.getByTestId("resultado")).toHaveAttribute("data-estrelas", "3");
     const total = await page.getByText(/de primeira/).innerText();
     expect(total).toMatch(/^3 de 3 de primeira/); // 3 perguntas pontuadas; as lições não entram na conta
