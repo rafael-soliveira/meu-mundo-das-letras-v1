@@ -65,11 +65,15 @@ export function rApresentarPalavras(c: Indexed, ids: string[]): Apresentar {
   };
 }
 
+/** "Toque na letra que você ouviu": ao acertar a professora diz só "Muito bem!" (não repete a letra).
+ *  As demais atividades de escolha seguem repetindo o som depois de uma pausa. */
+const aoAcertarDe = (instrucao: string): Escolher["aoAcertar"] => (instrucao === "toque-letra" ? "muito-bem" : "repetir-som");
+
 export function rEscolherOuvindo(rng: Rng, alvo: Visao, outros: Visao[], modoOpcoes: "texto" | "imagem", instrucao: string): Escolher {
   const opcoes = embaralhar([alvo, ...outros], rng);
   return {
     motor: "escolher", instrucao, modoOpcoes, opcoes, correta: alvo.chave, skill: alvo.skill,
-    chute: 1 / opcoes.length, prompt: { audio: alvo.audio, rotulo: "ouça" },
+    chute: 1 / opcoes.length, prompt: { audio: alvo.audio, rotulo: "ouça" }, aoAcertar: aoAcertarDe(instrucao),
   };
 }
 
@@ -77,7 +81,7 @@ export function rEscolherVendo(
   rng: Rng, prompt: Escolher["prompt"], alvo: Visao, outros: Visao[], modoOpcoes: "texto" | "imagem", instrucao: string,
 ): Escolher {
   const opcoes = embaralhar([alvo, ...outros], rng);
-  return { motor: "escolher", instrucao, modoOpcoes, opcoes, correta: alvo.chave, skill: alvo.skill, chute: 1 / opcoes.length, prompt };
+  return { motor: "escolher", instrucao, modoOpcoes, opcoes, correta: alvo.chave, skill: alvo.skill, chute: 1 / opcoes.length, prompt, aoAcertar: aoAcertarDe(instrucao) };
 }
 
 export function rMemoria(pares: Memoria["pares"], instrucao = "ache-par"): Memoria {

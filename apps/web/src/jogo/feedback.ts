@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { modoRapido, parar, tocar } from "@/audio/AudioService";
 import type { Bundle } from "@/content/types";
-import { liaDiz } from "@/mascote/falar";
+import { liaDiz, liaDizFala } from "@/mascote/falar";
 import { useLia } from "@/mascote/liaStore";
 import { festaDeAcerto } from "./celebracao";
 
@@ -12,6 +12,11 @@ let acertos = 0;
 export const ATRASO_REPETIR_MS = 1100;
 /** Pausa (ms) depois de repetir o som, antes do elogio ou da próxima atividade. */
 export const ATRASO_APOS_REPETIR_MS = 450;
+
+/** Pausa curta entre a festa do acerto e o "Muito bem!". */
+export const ATRASO_MUITO_BEM_MS = 500;
+/** Id da fala "Muito bem!" (content/mascot_lines.yaml, grupo `acerto`). */
+export const FALA_MUITO_BEM = "ac-8";
 
 /** Espera `ms`. Nos testes automáticos (modo rápido) não espera. */
 export const esperar = (ms: number) => (modoRapido() ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
@@ -24,10 +29,19 @@ export const esperar = (ms: number) => (modoRapido() ? Promise.resolve() : new P
  *   4. elogio falado, só em acertos alternados (não vira ruído nem dependência de recompensa).
  * Antes, o som repetido começava na hora e cortava o elogio no meio.
  */
-export async function acertou(bundle: Bundle, opts: { audios?: string[]; elogiar?: boolean; atraso?: number } = {}): Promise<void> {
+export async function acertou(
+  bundle: Bundle,
+  opts: { audios?: string[]; elogiar?: boolean; atraso?: number; muitoBem?: boolean } = {},
+): Promise<void> {
   festaDeAcerto();
   acertos++;
   useLia.getState().definir("feliz");
+  // "Muito bem!": a professora diz SÓ isso. Não repete a letra/sílaba/palavra, nem sorteia outro elogio.
+  if (opts.muitoBem) {
+    await esperar(ATRASO_MUITO_BEM_MS);
+    await liaDizFala(bundle, "acerto", FALA_MUITO_BEM, "feliz");
+    return;
+  }
   const audios = opts.audios ?? [];
   if (audios.length > 0) {
     await esperar(opts.atraso ?? ATRASO_REPETIR_MS);

@@ -46,6 +46,7 @@ function validarRodada(r: Rodada, onde: string) {
       expect(chaves).toContain(r.correta);
       expect(r.opcoes.length).toBeGreaterThanOrEqual(3);
       expect(r.chute).toBeCloseTo(1 / r.opcoes.length);
+      expect(["repetir-som", "muito-bem"]).toContain(r.aoAcertar);
       expect(r.prompt.audio || r.prompt.texto || r.prompt.imagem).toBeTruthy();
       // sem alternativas que soem/pareçam iguais à correta (mesmo texto)
       const textos = r.opcoes.map((o) => o.texto).filter(Boolean);
@@ -243,6 +244,32 @@ describe("mundos", () => {
       }
     }
     expect([...instrs].sort()).toEqual(["letra-maiuscula", "letra-minuscula"]);
+  });
+
+  it("'Toque na letra que você ouviu' acerta com 'Muito bem!' (sem repetir a letra); as outras repetem o som", () => {
+    let letras = 0, outras = 0;
+    for (const m of jogaveis) {
+      for (const n of m.niveis) {
+        for (const r of n.gerar(criarRng(21))) {
+          if (r.motor !== "escolher") continue;
+          if (r.instrucao === "toque-letra") {
+            letras++;
+            expect(r.aoAcertar, `${n.id}: toque-letra`).toBe("muito-bem");
+          } else {
+            outras++;
+            expect(r.aoAcertar, `${n.id}: ${r.instrucao}`).toBe("repetir-som");
+          }
+        }
+      }
+    }
+    expect(letras).toBeGreaterThan(5);
+    expect(outras).toBeGreaterThan(20);
+  });
+
+  it("'Muito bem!' existe no conteúdo falado (ac-8)", () => {
+    const f = bundle.falas.acerto.find((x) => x.id === "ac-8")!;
+    expect(f.texto).toBe("Muito bem!");
+    expect(bundle.audio[f.audio]).toBeDefined();
   });
 
   it("instruções faladas dizem 'minúscula' e 'maiúscula' (não 'pequena'/'grande')", () => {

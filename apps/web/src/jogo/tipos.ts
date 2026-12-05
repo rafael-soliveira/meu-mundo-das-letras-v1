@@ -46,6 +46,9 @@ export interface Escolher extends Base {
   correta: string; // chave da opção correta
   skill: string;
   chute: number;
+  /** O que a professora faz ao acertar: "repetir-som" (pausa, repete a letra/sílaba/palavra) ou
+   *  "muito-bem" (diz só "Muito bem!" e NÃO repete o som). */
+  aoAcertar: "repetir-som" | "muito-bem";
 }
 
 export interface Memoria extends Base {

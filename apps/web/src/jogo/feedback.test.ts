@@ -3,10 +3,14 @@ import type { Bundle } from "@/content/types";
 
 const tocar = vi.fn(async (_id: string) => {});
 const liaDiz = vi.fn(async (..._a: unknown[]) => {});
+const liaDizFala = vi.fn(async (..._a: unknown[]) => {});
 const festa = vi.fn();
 
 vi.mock("@/audio/AudioService", () => ({ modoRapido: () => false, tocar: (id: string) => tocar(id), parar: vi.fn() }));
-vi.mock("@/mascote/falar", () => ({ liaDiz: (...a: unknown[]) => liaDiz(...a) }));
+vi.mock("@/mascote/falar", () => ({
+  liaDiz: (...a: unknown[]) => liaDiz(...a),
+  liaDizFala: (...a: unknown[]) => liaDizFala(...a),
+}));
 vi.mock("./celebracao", () => ({ festaDeAcerto: () => festa() }));
 
 const bundle = {} as Bundle;
@@ -20,6 +24,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   tocar.mockClear();
   liaDiz.mockClear();
+  liaDizFala.mockClear();
   festa.mockClear();
 });
 afterEach(() => vi.useRealTimers());
@@ -68,5 +73,45 @@ describe("acertou: ritmo do feedback", () => {
     await f.acertou(bundle); // 2º: não
     await f.acertou(bundle); // 3º: elogia
     expect(liaDiz).toHaveBeenCalledTimes(2);
+  });
+
+  describe('"Muito bem!" (toque na letra que você ouviu, bolhas)', () => {
+    it("a professora diz SÓ 'Muito bem!' (ac-8): não repete a letra e não sorteia outro elogio", async () => {
+      const f = await carregar();
+      // mesmo que alguém passe áudios para repetir, no modo "Muito bem!" eles NÃO tocam
+      const p = f.acertou(bundle, { muitoBem: true, audios: ["letra-nome-b"], elogiar: true });
+      expect(festa).toHaveBeenCalledTimes(1); // a festa visual vem primeiro
+      expect(liaDizFala).not.toHaveBeenCalled(); // ainda na pausa curta
+      await vi.advanceTimersByTimeAsync(f.ATRASO_MUITO_BEM_MS + 20);
+      await p;
+      expect(liaDizFala).toHaveBeenCalledTimes(1);
+      expect(liaDizFala.mock.calls[0].slice(1)).toEqual(["acerto", "ac-8", "feliz"]);
+      expect(tocar).not.toHaveBeenCalled(); // a letra NÃO é repetida
+      expect(liaDiz).not.toHaveBeenCalled(); // e não há elogio sorteado
+    });
+
+    it("diz 'Muito bem!' em TODOS os acertos (não só nos alternados)", async () => {
+      const f = await carregar();
+      for (let i = 0; i < 4; i++) {
+        const p = f.acertou(bundle, { muitoBem: true });
+        await vi.advanceTimersByTimeAsync(f.ATRASO_MUITO_BEM_MS + 20);
+        await p;
+      }
+      expect(liaDizFala).toHaveBeenCalledTimes(4);
+    });
+
+    it("a pausa antes do 'Muito bem!' é curta (menor que a pausa de repetir o som)", async () => {
+      const f = await carregar();
+      expect(f.ATRASO_MUITO_BEM_MS).toBeLessThan(f.ATRASO_REPETIR_MS);
+    });
+
+    it("os outros acertos continuam repetindo o som (não mudou)", async () => {
+      const f = await carregar();
+      const p = f.acertou(bundle, { audios: ["sil-ba"], elogiar: false });
+      await vi.advanceTimersByTimeAsync(f.ATRASO_REPETIR_MS + f.ATRASO_APOS_REPETIR_MS + 50);
+      await p;
+      expect(tocar).toHaveBeenCalledWith("sil-ba");
+      expect(liaDizFala).not.toHaveBeenCalled();
+    });
   });
 });

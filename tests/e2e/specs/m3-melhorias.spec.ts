@@ -237,6 +237,103 @@ test.describe("lição preliminar do encontro vocálico", () => {
   });
 });
 
+/** Id do áudio da letra/vogal/sílaba pela chave da opção ("letra:b:maiuscula" -> "letra-nome-b"). */
+const audioDaOpcao = (chave: string) => {
+  const [tipo, id] = chave.split(":");
+  return tipo === "letra" ? `letra-nome-${id}` : tipo === "vogal" ? `vogal-${id}` : tipo === "enc" ? `enc-${id}` : `sil-${id}`;
+};
+
+/** Registra todo texto que passa pelo balão de fala da Lia (o "Muito bem!" dura milissegundos). */
+async function vigiarBalaoDaLia(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __balao: string[] };
+    w.__balao = [];
+    new MutationObserver(() => {
+      const t = document.querySelector('[data-testid="lia-fala"]')?.textContent;
+      if (t && w.__balao[w.__balao.length - 1] !== t) w.__balao.push(t);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+}
+const balao = (page: Page) => page.evaluate(() => (window as unknown as { __balao: string[] }).__balao);
+
+const rodadaAtual = async (page: Page) => {
+  if (await page.getByTestId("resultado").count()) return "fim";
+  const s = page.getByTestId("sessao");
+  if (!(await s.count())) return "transicao";
+  const r = await s.getAttribute("data-rodada", { timeout: 1000 }).catch(() => "transicao");
+  const passo = page.locator('[data-motor="bolhas"]');
+  return `${r}/${(await passo.count()) ? await passo.getAttribute("data-passo", { timeout: 1000 }).catch(() => "-") : "-"}`;
+};
+
+test.describe('"Muito bem!" ao acertar: nada de repetir a letra', () => {
+  test("'Toque na letra que você ouviu': acertar toca SÓ 'Muito bem!' e a letra não é repetida", async ({ page }) => {
+    await novoJogo(page);
+    await irParaNivel(page, 1, "m1-g1-conhecer");
+    await avancarAte(page, { motor: "escolher", instrucao: "toque-letra" });
+    await vigiarBalaoDaLia(page);
+
+    const antes = await rodadaAtual(page);
+    const correta = (await page.locator('[data-motor="escolher"]').getAttribute("data-correta"))!;
+    await limparLog(page);
+    await page.locator(`[data-chave="${correta}"]`).click();
+    await expect.poll(() => rodadaAtual(page), { timeout: 15_000 }).not.toBe(antes);
+
+    const log = await lerLog(page);
+    const inicioDaProxima = log.findIndex((id) => id.startsWith("instr-"));
+    const doAcerto = inicioDaProxima >= 0 ? log.slice(0, inicioDaProxima) : log;
+    expect(doAcerto, "entre o acerto e a próxima atividade toca só o 'Muito bem!'").toEqual(["fala-ac-8"]);
+    expect(doAcerto).not.toContain(audioDaOpcao(correta)); // a letra NÃO é repetida
+    expect(await balao(page)).toContain("Muito bem!"); // e o balão da Lia mostra o texto
+  });
+
+  test("Bolhas: CADA bolha certa toca só 'Muito bem!' e a letra não é repetida", async ({ page }) => {
+    test.setTimeout(90_000);
+    await novoJogo(page);
+    await irParaNivel(page, 1, "m1-g1-conhecer");
+    await avancarAte(page, { motor: "bolhas" });
+    await vigiarBalaoDaLia(page);
+
+    const raiz = page.locator('[data-motor="bolhas"]');
+    let passos = 0;
+    for (let k = 0; k < 6 && (await raiz.count()); k++) {
+      const antes = await rodadaAtual(page);
+      const correta = (await raiz.getAttribute("data-correta"))!;
+      await limparLog(page);
+      await raiz.locator(`[data-chave="${correta}"]`).click();
+      await expect.poll(() => rodadaAtual(page), { timeout: 15_000 }).not.toBe(antes);
+      passos++;
+
+      const log = await lerLog(page);
+      // só o trecho do ACERTO: a próxima atividade pode perguntar a mesma letra e isso não conta
+      const inicioDaProxima = log.findIndex((id) => id.startsWith("instr-"));
+      const doAcerto = inicioDaProxima >= 0 ? log.slice(0, inicioDaProxima) : log;
+      expect(doAcerto[0], `passo ${k}: a 1ª fala depois de acertar é o 'Muito bem!'`).toBe("fala-ac-8");
+      expect(doAcerto, `passo ${k}: a letra certa não é repetida`).not.toContain(audioDaOpcao(correta));
+    }
+    expect(passos).toBeGreaterThanOrEqual(3);
+    expect(await balao(page)).toContain("Muito bem!");
+  });
+
+  test("as outras atividades continuam repetindo o som (só 'toque na letra' e bolhas mudaram)", async ({ page }) => {
+    test.setTimeout(120_000);
+    await novoJogo(page, ["m1-g1-conhecer", "m1-g1-formas"]);
+    await irParaNivel(page, 1, "m1-g1-palavras");
+    await avancarAte(page, { motor: "escolher", instrucao: "letra-inicial" });
+
+    const antes = await rodadaAtual(page);
+    const correta = (await page.locator('[data-motor="escolher"]').getAttribute("data-correta"))!;
+    await limparLog(page);
+    await page.locator(`[data-chave="${correta}"]`).click();
+    await expect.poll(() => rodadaAtual(page), { timeout: 15_000 }).not.toBe(antes);
+    const log = await lerLog(page);
+    const inicioDaProxima = log.findIndex((id) => id.startsWith("instr-"));
+    const doAcerto = inicioDaProxima >= 0 ? log.slice(0, inicioDaProxima) : log;
+    // aqui a letra AINDA é repetida, e DEPOIS dela pode vir um elogio sorteado (que pode até ser
+    // "Muito bem!", uma das 9 frases): o que importa é que o som foi repetido primeiro
+    expect(doAcerto[0]).toBe(audioDaOpcao(correta));
+  });
+});
+
 test.describe("sem autorização, nada de microfone", () => {
   test("por padrão nenhuma atividade de falar aparece (os responsáveis precisam ligar)", async ({ page }) => {
     await novoJogo(page);

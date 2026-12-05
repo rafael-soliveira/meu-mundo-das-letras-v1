@@ -39,8 +39,8 @@ export default function BolhasMotor({ rodada, bundle, onFim }: MotorProps<Bolhas
       confeteMini();
       resultados.current.push({ skill: passo.alvo.skill, acertouPrimeira: errosPasso.current === 0, chute: 1 / passo.opcoes.length });
       const ultimo = idx === rodada.passos.length - 1;
-      // pausa → a professora repete o som → (no último passo) elogio
-      await acertou(bundle, { audios: [op.audio], elogiar: ultimo });
+      // festa → "Muito bem!" (a letra/sílaba NÃO é repetida)
+      await acertou(bundle, { muitoBem: true });
       if (ultimo) {
         onFim({ itens: resultados.current, erros: totalErros.current });
         return;

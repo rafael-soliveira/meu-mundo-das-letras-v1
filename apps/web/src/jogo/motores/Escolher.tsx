@@ -27,8 +27,13 @@ export default function EscolherMotor({ rodada, bundle, onFim }: MotorProps<Esco
     ocupado.current = true;
     if (op.chave === rodada.correta) {
       setCerta(true);
-      // festa → pausa → a professora repete o som por inteiro → (elogio alternado)
-      await acertou(bundle, { audios: [op.audio] });
+      if (rodada.aoAcertar === "muito-bem") {
+        // festa → "Muito bem!" (a letra NÃO é repetida)
+        await acertou(bundle, { muitoBem: true });
+      } else {
+        // festa → pausa → a professora repete o som por inteiro → (elogio alternado)
+        await acertou(bundle, { audios: [op.audio] });
+      }
       await esperar(250);
       onFim({ itens: [{ skill: rodada.skill, acertouPrimeira: erros.current === 0, chute: rodada.chute }], erros: erros.current });
       return;

@@ -23,4 +23,12 @@ export async function liaDiz(bundle: Bundle, grupo: Grupo, estado: EstadoLia): P
   await tocar(f.audio);
 }
 
+/** A Lia diz UMA fala específica do grupo (ex.: "Muito bem!" = ac-8), em vez de sortear. */
+export async function liaDizFala(bundle: Bundle, grupo: Grupo, id: string, estado: EstadoLia): Promise<void> {
+  const f = (bundle.falas[grupo] ?? []).find((x) => x.id === id);
+  if (!f) return;
+  useLia.getState().definir(estado, f.texto);
+  await tocar(f.audio);
+}
+
 export const liaCala = () => useLia.getState().calar();
