@@ -46,11 +46,23 @@ export default function EscolherMotor({ rodada, bundle, onFim }: MotorProps<Esco
     ocupado.current = false;
   }
 
+  // "Qual letra está faltando?": o alfabeto completo no topo, com as duas letras do enunciado em destaque
+  const vizinhas = rodada.instrucao === "letra-falta" ? [rodada.prompt.texto?.split(" ")[0], rodada.prompt.texto?.split(" ")[2]] : [];
   const ouvirPrompt = () => rodada.prompt.audio && void tocar(rodada.prompt.audio);
   const dica = erradas.length >= 2;
   const n = rodada.opcoes.length;
   return (
-    <div className="flex min-h-full flex-col items-center justify-center gap-5" data-motor="escolher" data-correta={rodada.correta}>
+    <div className="flex min-h-full flex-col items-center justify-center gap-4" data-motor="escolher" data-correta={rodada.correta}>
+      {rodada.instrucao === "letra-falta" && (
+        <ol
+          data-testid="alfabeto" aria-label="O alfabeto, de A a Z"
+          className="grid w-full max-w-md grid-cols-9 gap-x-1 gap-y-0.5 rounded-2xl bg-white p-2 text-center text-xl font-extrabold text-violet-900 shadow ring-4 ring-violet-200 sm:grid-cols-13"
+        >
+          {bundle.letras.map((l) => (
+            <li key={l.id} data-letra={l.maiuscula} className={vizinhas.includes(l.maiuscula) ? "rounded-lg bg-fuchsia-100 text-fuchsia-600" : ""}>{l.maiuscula}</li>
+          ))}
+        </ol>
+      )}
       <div className="flex min-h-28 flex-wrap items-center justify-center gap-3" data-testid="prompt">
         {rodada.prompt.imagem ? (
           <>

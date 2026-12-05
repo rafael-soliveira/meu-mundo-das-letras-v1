@@ -4,6 +4,7 @@ import { sfx } from "@/audio/sfx";
 import { confeteMini } from "../celebracao";
 import { acertou, errou, useAbertura } from "../feedback";
 import type { Cacar } from "../tipos";
+import { ehTarefaDeLetra } from "../rodadas";
 import { Botao, COR_DESTAQUE, TextoGrande, type MotorProps } from "./comum";
 
 /** Tamanho da letra proporcional à ALTURA da tela (cabe em celular baixo) e ao tamanho do texto
@@ -31,7 +32,8 @@ export default function CacarMotor({ rodada, bundle, onFim }: MotorProps<Cacar>)
       sfx.estouro();
       confeteMini();
       if (novas.length === total) {
-        await acertou(bundle, { audios: [rodada.alvo.audio] });
+        // letra: só "Muito bem!" (sem repetir a letra); sílaba: repete o som
+        await acertou(bundle, ehTarefaDeLetra(rodada.instrucao) ? { muitoBem: true } : { audios: [rodada.alvo.audio] });
         onFim({ itens: [{ skill: rodada.skill, acertouPrimeira: erros.current === 0, chute: 0.15 }], erros: erros.current });
       }
       return;

@@ -318,11 +318,66 @@ test.describe('"Muito bem!" ao acertar: nada de repetir a letra', () => {
     expect(await balao(page)).toContain("Muito bem!");
   });
 
-  test("as outras atividades continuam repetindo o som (só 'toque na letra' e bolhas mudaram)", async ({ page }) => {
-    test.setTimeout(120_000);
+  test("'Com qual letra a palavra começa?' e 'letra minúscula/maiúscula' também: só 'Muito bem!'", async ({ page }) => {
+    test.setTimeout(150_000);
     await novoJogo(page, ["m1-g1-conhecer", "m1-g1-formas"]);
-    await irParaNivel(page, 1, "m1-g1-palavras");
-    await avancarAte(page, { motor: "escolher", instrucao: "letra-inicial" });
+    for (const [nivel, instrucao] of [["m1-g1-formas", "letra-minuscula"], ["m1-g1-formas", "letra-maiuscula"], ["m1-g1-palavras", "letra-inicial"]] as const) {
+      await irParaNivel(page, 1, nivel);
+      await avancarAte(page, { motor: "escolher", instrucao });
+      const antes = await rodadaAtual(page);
+      const correta = (await page.locator('[data-motor="escolher"]').getAttribute("data-correta"))!;
+      await limparLog(page);
+      await page.locator(`[data-chave="${correta}"]`).click();
+      await expect.poll(() => rodadaAtual(page), { timeout: 15_000 }).not.toBe(antes);
+      const log = await lerLog(page);
+      const inicioDaProxima = log.findIndex((id) => id.startsWith("instr-"));
+      const doAcerto = inicioDaProxima >= 0 ? log.slice(0, inicioDaProxima) : log;
+      expect(doAcerto, `${instrucao}: só o 'Muito bem!'`).toEqual(["fala-ac-8"]);
+      expect(doAcerto, `${instrucao}: a letra não é repetida`).not.toContain(audioDaOpcao(correta));
+      await page.goto("/mapa");
+    }
+  });
+
+  test("'Encontre a letra igual': ao achar a última, só 'Muito bem!' (a letra não é repetida)", async ({ page }) => {
+    test.setTimeout(90_000);
+    await novoJogo(page);
+    await irParaNivel(page, 1, "m1-g1-conhecer");
+    await avancarAte(page, { motor: "cacar" });
+    const antes = await rodadaAtual(page);
+    const alvos = page.locator('[data-testid^="celula-"][data-alvo="true"]');
+    const n = await alvos.count();
+    expect(n).toBeGreaterThanOrEqual(3);
+    for (let k = 0; k < n - 1; k++) await alvos.nth(k).click(); // as primeiras (cada toque é só festa)
+    await limparLog(page);
+    await alvos.nth(n - 1).click();
+    await expect.poll(() => rodadaAtual(page), { timeout: 15_000 }).not.toBe(antes);
+    const log = await lerLog(page);
+    // a caça é a ÚLTIMA rodada: depois do acerto vem a fala de conquista da fase ("fala-cq-*"), que não conta
+    const fim = log.findIndex((id) => id.startsWith("instr-") || id.startsWith("fala-cq"));
+    const doAcerto = fim >= 0 ? log.slice(0, fim) : log;
+    expect(doAcerto).toEqual(["fala-ac-8"]);
+  });
+
+  test("'Qual letra está faltando?': card com o alfabeto completo no topo e só 'Muito bem!' ao acertar", async ({ page }) => {
+    test.setTimeout(120_000);
+    await novoJogo(page, ["m1-g1-conhecer", "m1-g1-formas", "m1-g1-palavras"]);
+    await irParaNivel(page, 1, "m1-g2-conhecer");
+    await avancarAte(page, { motor: "escolher", instrucao: "letra-falta" });
+
+    const card = page.getByTestId("alfabeto");
+    await expect(card).toBeVisible();
+    await expect(card.locator("li")).toHaveText("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
+    // o card fica NO TOPO da atividade, acima da pergunta e das opções
+    const caixaCard = (await card.boundingBox())!;
+    expect(caixaCard.y).toBeLessThan((await page.getByTestId("prompt").boundingBox())!.y);
+    expect(caixaCard.y + caixaCard.height).toBeLessThanOrEqual((await page.locator('[data-testid^="opcao-"]').first().boundingBox())!.y);
+    // as duas letras do enunciado ("B _ D") aparecem destacadas no alfabeto
+    const enunciado = (await page.getByTestId("prompt").innerText()).trim().split(/\s+/);
+    const destacadas = await card.locator("li.text-fuchsia-600").allInnerTexts();
+    expect(destacadas).toEqual([enunciado[0], enunciado[2]]);
+    // sem rolagem lateral e sem rolagem vertical (cabe na tela)
+    expect(await page.locator("main").first().evaluate((m) => m.scrollHeight - m.clientHeight)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
     const antes = await rodadaAtual(page);
     const correta = (await page.locator('[data-motor="escolher"]').getAttribute("data-correta"))!;
@@ -332,9 +387,24 @@ test.describe('"Muito bem!" ao acertar: nada de repetir a letra', () => {
     const log = await lerLog(page);
     const inicioDaProxima = log.findIndex((id) => id.startsWith("instr-"));
     const doAcerto = inicioDaProxima >= 0 ? log.slice(0, inicioDaProxima) : log;
-    // aqui a letra AINDA é repetida, e DEPOIS dela pode vir um elogio sorteado (que pode até ser
-    // "Muito bem!", uma das 9 frases): o que importa é que o som foi repetido primeiro
-    expect(doAcerto[0]).toBe(audioDaOpcao(correta));
+    expect(doAcerto).toEqual(["fala-ac-8"]);
+  });
+
+  test("sílabas continuam repetindo o som (só as tarefas de LETRA mudaram)", async ({ page }) => {
+    test.setTimeout(120_000);
+    await novoJogo(page);
+    await liberarMundos(page, ["m3-fam-bc"]);
+    await irParaNivel(page, 3, "m3-fam-bc");
+    await avancarAte(page, { motor: "escolher", instrucao: "toque-silaba" });
+    const antes = await rodadaAtual(page);
+    const correta = (await page.locator('[data-motor="escolher"]').getAttribute("data-correta"))!;
+    await limparLog(page);
+    await page.locator(`[data-chave="${correta}"]`).click();
+    await expect.poll(() => rodadaAtual(page), { timeout: 15_000 }).not.toBe(antes);
+    const log = await lerLog(page);
+    const inicioDaProxima = log.findIndex((id) => id.startsWith("instr-"));
+    const doAcerto = inicioDaProxima >= 0 ? log.slice(0, inicioDaProxima) : log;
+    expect(doAcerto[0]).toBe(audioDaOpcao(correta)); // a sílaba é repetida primeiro
   });
 });
 

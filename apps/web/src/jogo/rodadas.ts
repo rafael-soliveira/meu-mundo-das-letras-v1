@@ -78,9 +78,11 @@ export function rApresentarPalavras(c: Indexed, ids: string[]): Apresentar {
   };
 }
 
-/** "Toque na letra que você ouviu": ao acertar a professora diz só "Muito bem!" (não repete a letra).
- *  As demais atividades de escolha seguem repetindo o som depois de uma pausa. */
-const aoAcertarDe = (instrucao: string): Escolher["aoAcertar"] => (instrucao === "toque-letra" ? "muito-bem" : "repetir-som");
+/** Instruções em que a criança TOCA EM UMA LETRA. Ao acertar, a professora diz sempre só
+ *  "Muito bem!" e NUNCA repete a letra. (Sílabas e figuras seguem repetindo o som, após uma pausa.) */
+const INSTRUCOES_DE_LETRA = new Set(["toque-letra", "letra-minuscula", "letra-maiuscula", "letra-inicial", "letra-final", "letra-falta", "letra-igual"]);
+export const ehTarefaDeLetra = (instrucao: string) => INSTRUCOES_DE_LETRA.has(instrucao);
+const aoAcertarDe = (instrucao: string): Escolher["aoAcertar"] => (ehTarefaDeLetra(instrucao) ? "muito-bem" : "repetir-som");
 
 export function rEscolherOuvindo(rng: Rng, alvo: Visao, outros: Visao[], modoOpcoes: "texto" | "imagem", instrucao: string): Escolher {
   const opcoes = embaralhar([alvo, ...outros], rng);

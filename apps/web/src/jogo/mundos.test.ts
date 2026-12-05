@@ -248,15 +248,15 @@ describe("mundos", () => {
     expect([...instrs].sort()).toEqual(["letra-maiuscula", "letra-minuscula"]);
   });
 
-  it("'Toque na letra que você ouviu' acerta com 'Muito bem!' (sem repetir a letra); as outras repetem o som", () => {
+  it("toda tarefa de LETRA acerta com 'Muito bem!' (sem repetir a letra); sílabas e figuras repetem o som", () => {
     let letras = 0, outras = 0;
     for (const m of jogaveis) {
       for (const n of m.niveis) {
         for (const r of n.gerar(criarRng(21))) {
           if (r.motor !== "escolher") continue;
-          if (r.instrucao === "toque-letra") {
+          if (["toque-letra", "letra-minuscula", "letra-maiuscula", "letra-inicial", "letra-final", "letra-falta"].includes(r.instrucao)) {
             letras++;
-            expect(r.aoAcertar, `${n.id}: toque-letra`).toBe("muito-bem");
+            expect(r.aoAcertar, `${n.id}: ${r.instrucao}`).toBe("muito-bem");
           } else {
             outras++;
             expect(r.aoAcertar, `${n.id}: ${r.instrucao}`).toBe("repetir-som");
@@ -264,8 +264,8 @@ describe("mundos", () => {
         }
       }
     }
-    expect(letras).toBeGreaterThan(5);
-    expect(outras).toBeGreaterThan(20);
+    expect(letras).toBeGreaterThan(20);
+    expect(outras).toBeGreaterThan(10);
   });
 
   it("'Muito bem!' existe no conteúdo falado (ac-8)", () => {

@@ -44,7 +44,8 @@ export default function MemoriaMotor({ rodada, bundle, onFim }: MotorProps<Memor
       sfx.par();
       confeteMini();
       if (todos.length === rodada.pares.length) {
-        await acertou(bundle);
+        // pares de LETRAS: só "Muito bem!" (sem repetir a letra)
+        await acertou(bundle, rodada.pares.every((p) => p.skill.startsWith("letra:")) ? { muitoBem: true } : {});
         onFim({
           itens: rodada.pares.map((p) => ({ skill: p.skill, acertouPrimeira: !errosPar.current[p.id], chute: 0.5 })),
           erros: trocas.current,
